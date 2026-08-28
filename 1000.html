@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登機口 · 口說英文練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F1E38;
+    --navy-2:#16294A;
+    --paper:#FBF8F1;
+    --paper-dim:#E9E4D6;
+    --gold:#D4A73C;
+    --gold-dim:#8C7228;
+    --teal:#2FA98C;
+    --teal-dim:#1D6E5A;
+    --coral:#E1583F;
+    --coral-dim:#9C3A28;
+    --ink:#1B2333;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--paper);
+    font-family:'Noto Sans TC','IBM Plex Mono',sans-serif;
+    min-height:100vh;
+    padding:24px 14px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{margin-bottom:22px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:28px;
+    margin:0 0 8px;
+    line-height:1.25;
+  }
+  .sub{color:#B9C0D2;font-size:14px;line-height:1.7;margin:0;}
+
+  .board{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:4px 0 14px;
+    margin-top:18px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .gate{
+    flex:0 0 auto;
+    background:var(--navy-2);
+    border:1px solid rgba(255,255,255,0.12);
+    color:#CDD4E4;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:9px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .gate .code{color:var(--gold);font-weight:600;}
+  .gate.active{background:var(--gold);border-color:var(--gold);color:#2B2107;}
+  .gate.active .code{color:#2B2107;}
+  .gate .done{font-size:10px;color:#7FE0C0;}
+  .gate.active .done{color:#2B2107;}
+
+  .stub-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:#8A93A8;
+    margin:16px 0 10px;
+    letter-spacing:.04em;
+  }
+  .stub-row b{color:var(--gold);}
+
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:16px;
+    padding:26px 24px 22px;
+    position:relative;
+    box-shadow:0 12px 30px rgba(0,0,0,0.35);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    left:-9px; top:50%; transform:translateY(-50%);
+    width:18px;height:18px;border-radius:50%;
+    background:var(--navy);
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    right:-9px; top:50%; transform:translateY(-50%);
+    width:18px;height:18px;border-radius:50%;
+    background:var(--navy);
+  }
+  .tag-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--gold-dim);
+    text-transform:uppercase;
+  }
+  .seat{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:#8A8367;
+  }
+
+  .sentence-en{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    line-height:1.4;
+    margin:0 0 10px;
+  }
+  .sentence-zh{
+    font-size:14px;
+    color:#5C5745;
+    margin:0 0 20px;
+    line-height:1.6;
+  }
+
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  button{
+    font-family:'Noto Sans TC',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    border:none;
+    border-radius:9px;
+    padding:11px 16px;
+    cursor:pointer;
+    transition:transform .08s ease;
+  }
+  button:active{transform:scale(0.97);}
+  .btn-play{background:var(--navy);color:var(--paper);}
+  .btn-rec{background:var(--teal);color:#08211B;}
+  .btn-rec.recording{background:var(--coral);color:#2B0D06;}
+  .btn-rec:disabled{opacity:.5;cursor:default;}
+  .btn-ghost{background:transparent;border:1px solid #C9C2AA;color:var(--ink);}
+  .btn-next{background:var(--gold);color:#2B2107;}
+
+  .hint{font-size:12px;color:#8A8367;margin-top:8px;}
+
+  .review{
+    margin-top:20px;
+    padding-top:18px;
+    border-top:2px dashed #D6CFB8;
+    display:none;
+  }
+  .review.show{display:block;}
+  .verdict{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:14px;
+    transform:rotate(-2deg);
+    border:2px solid;
+  }
+  .verdict.good{color:var(--teal-dim);border-color:var(--teal);background:#E7F7F1;}
+  .verdict.mid{color:var(--gold-dim);border-color:var(--gold);background:#FBF1DC;}
+  .verdict.low{color:var(--coral-dim);border-color:var(--coral);background:#FBEAE6;}
+
+  .diff-block{margin-bottom:12px;}
+  .diff-label{font-size:11px;color:#8A8367;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .diff-text{font-size:15px;line-height:1.8;}
+  .w-hit{color:var(--teal-dim);}
+  .w-miss{color:var(--coral-dim);text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--coral);}
+
+  .tip{
+    background:#F2EEE0;
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:13px;
+    color:#5C5745;
+    line-height:1.7;
+    margin-top:10px;
+  }
+
+  .selfcheck{display:flex;gap:10px;margin-top:14px;}
+
+  footer.next-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px;}
+  .progress-note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#B9C0D2;}
+
+  .unsupported-banner{
+    background:#3A2A1A;
+    border:1px solid var(--gold-dim);
+    color:#F0DFB0;
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:8px;
+    margin-bottom:16px;
+    line-height:1.6;
+    display:none;
+  }
+  .unsupported-banner.show{display:block;}
+
+  .summary-card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:16px;
+    padding:30px 24px;
+    text-align:center;
+  }
+  .summary-card h2{font-family:'Space Grotesk',sans-serif;margin:0 0 8px;}
+  .summary-score{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;color:var(--teal-dim);margin:6px 0 14px;}
+
+  @media (max-width:420px){
+    h1{font-size:23px;}
+    .sentence-en{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Boarding Pass · Speaking Drill</p>
+  <h1>出國口說登機口</h1>
+  <p class="sub">選一個情境，聽正確發音、跟著念出「整句」，念完系統馬上幫你檢討。練完全部 7 個登機口，你的出國英文就準備好了。</p>
+</header>
+
+<div class="board" id="gateBoard"></div>
+
+<div class="stub-row">
+  <span>目前登機口：<b id="curGateLabel">A</b></span>
+  <span id="curProgressLabel">第 1 / 5 句</span>
+</div>
+
+<div id="unsupportedBanner" class="unsupported-banner">
+  這個瀏覽器不支援語音辨識錄音比對，改用「自我檢查」模式：念完後自己點選是否念對，一樣可以練習跟聽發音。建議用電腦版 Chrome 體驗完整的錄音自動評分。
+</div>
+
+<div id="micSourceBanner" class="unsupported-banner">
+  ⚠️ 你目前是用本機檔案（file://）開啟此頁面，瀏覽器無法記住麥克風授權，每次都會重新詢問。請改成上傳到網路空間（例如 GitHub Pages）並用 https 網址開啟，再到瀏覽器的網站設定中把麥克風設為「一律允許」，之後就不會再重複跳出許可視窗了。
+</div>
+
+<div class="card" id="practiceCard">
+  <div class="tag-row">
+    <span class="tag" id="cardTag">AIRPORT · A01</span>
+    <span class="seat">SEAT 12A</span>
+  </div>
+
+  <p class="sentence-en" id="sentenceEn">Loading…</p>
+  <p class="sentence-zh" id="sentenceZh"></p>
+
+  <div class="btn-row">
+    <button class="btn-play" id="btnPlay">🔊 播放正確發音</button>
+    <button class="btn-rec" id="btnRec">🎙 開始跟讀</button>
+  </div>
+  <p class="hint" id="recHint">按下「開始跟讀」，對著麥克風念出完整句子。</p>
+
+  <div class="review" id="reviewBlock">
+    <span class="verdict" id="verdictBadge">✓ CLEARED</span>
+
+    <div class="diff-block">
+      <div class="diff-label">你說的內容比對</div>
+      <div class="diff-text" id="diffText"></div>
+    </div>
+
+    <div class="tip" id="tipBox"></div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn-ghost" id="btnRetry">🔁 再念一次</button>
+      <button class="btn-next" id="btnNext">下一句 →</button>
+    </div>
+  </div>
+
+  <div class="selfcheck" id="selfCheckRow" style="display:none;">
+    <button class="btn-rec" id="btnSelfGood">👍 我念對了</button>
+    <button class="btn-ghost" id="btnSelfRetry">🔁 需要再練</button>
+  </div>
+</div>
+
+<footer class="next-row">
+  <span class="progress-note" id="overallProgress">總進度：0 / 35</span>
+</footer>
+
+</div>
+
+<script>
+const DATA = [
+  {code:"A", zh:"機場報到", sentences:[
+    ["Where is the check-in counter for this airline?", "這家航空公司的報到櫃檯在哪裡？"],
+    ["I'd like a window seat, please.", "我想要靠窗的座位。"],
+    ["I'd like an aisle seat, please.", "我想要靠走道的座位。"],
+    ["How many bags am I allowed to check in?", "我可以託運幾件行李？"],
+    ["Is there a weight limit for checked baggage?", "託運行李有重量限制嗎？"],
+    ["I have one carry-on bag.", "我有一件隨身行李。"],
+    ["Could I get an earlier flight?", "可以幫我改搭更早的班機嗎？"],
+    ["Is this flight on time?", "這班飛機準時嗎？"],
+    ["What time does boarding start?", "幾點開始登機？"],
+    ["Could you print my boarding pass?", "可以幫我列印登機證嗎？"],
+    ["I need to check in online.", "我需要線上報到。"],
+    ["Is this a direct flight?", "這是直飛的班機嗎？"],
+    ["How long is the layover?", "轉機要等多久？"],
+    ["Could I get a seat with more legroom?", "可以給我腿部空間比較大的座位嗎？"],
+    ["I'd like to sit next to my family.", "我想跟家人坐在一起。"],
+    ["Can I bring this on board?", "這個可以帶上飛機嗎？"],
+    ["My flight got delayed.", "我的班機延誤了。"],
+    ["Where is the boarding gate?", "登機門在哪裡？"]
+  ]},
+  {code:"B", zh:"安全檢查", sentences:[
+    ["Do I need to take off my shoes for security?", "過安檢需要脫鞋子嗎？"],
+    ["Should I take my laptop out of my bag?", "我需要把筆電拿出來嗎？"],
+    ["Do I need to remove my belt?", "需要脫掉皮帶嗎？"],
+    ["How much liquid am I allowed to carry?", "液體可以帶多少？"],
+    ["Is this bottle allowed through security?", "這瓶東西可以過安檢嗎？"],
+    ["I have some medicine in my bag.", "我的包包裡有藥品。"],
+    ["Can I keep my jacket on?", "我可以穿著外套過去嗎？"],
+    ["Where do I put my tray?", "托盤要放在哪裡？"],
+    ["I have metal in my leg from surgery.", "我腿裡因為手術裝了金屬。"],
+    ["Is this the line for security check?", "這是安檢的排隊隊伍嗎？"],
+    ["Could you check my bag by hand?", "可以用手動方式檢查我的包包嗎？"],
+    ["I forgot to take out my water bottle.", "我忘記把水瓶拿出來了。"]
+  ]},
+  {code:"C", zh:"海關與入境", sentences:[
+    ["I'm here for tourism, and I'll be staying for two weeks.", "我是來觀光的，會待兩個禮拜。"],
+    ["Here is my passport and boarding pass.", "這是我的護照和登機證。"],
+    ["I have nothing to declare.", "我沒有東西要申報。"],
+    ["This is my first time visiting your country.", "這是我第一次來貴國。"],
+    ["I'm staying at this hotel during my trip.", "我這趟旅程會住在這間飯店。"],
+    ["I'm here on a business trip.", "我是來出差的。"],
+    ["I'll be staying with a friend.", "我會住在朋友家。"],
+    ["Here is my return ticket.", "這是我的回程機票。"],
+    ["I'm traveling alone.", "我是一個人旅行。"],
+    ["We are traveling together as a family.", "我們是家人一起旅行。"],
+    ["I don't have anything to declare at customs.", "我沒有需要申報的物品。"],
+    ["Could you stamp my passport, please?", "可以幫我在護照上蓋章嗎？"],
+    ["I'm just transiting through this country.", "我只是過境這個國家。"],
+    ["This is a gift for my relatives.", "這是要送給親戚的禮物。"],
+    ["How long can I stay with this visa?", "這個簽證可以待多久？"]
+  ]},
+  {code:"D", zh:"機上服務", sentences:[
+    ["Could I have a blanket, please?", "可以給我一條毯子嗎？"],
+    ["Could I get some water?", "可以給我一些水嗎？"],
+    ["What's on the menu for this flight?", "這班飛機有什麼餐點？"],
+    ["Could I have the chicken, please?", "我可以要雞肉餐嗎？"],
+    ["Do you have any vegetarian meals?", "有素食餐點嗎？"],
+    ["Could you help me put my bag in the overhead bin?", "可以幫我把包包放到頭上置物櫃嗎？"],
+    ["Excuse me, could I get by?", "不好意思，我可以借過一下嗎？"],
+    ["Is the Wi-Fi available on this flight?", "這班飛機有 Wi-Fi 嗎？"],
+    ["Could I have a pillow, please?", "可以給我一個枕頭嗎？"],
+    ["How long until we land?", "還要多久才會降落？"],
+    ["Could you turn down the air conditioning?", "可以幫我把冷氣調小嗎？"],
+    ["I feel a little sick, do you have any medicine?", "我覺得有點不舒服，有藥嗎？"],
+    ["Could I have another cup of coffee?", "可以再給我一杯咖啡嗎？"],
+    ["What time zone are we landing in?", "我們降落的地方是什麼時區？"],
+    ["Could you wake me up before the meal service?", "可以在供餐前叫醒我嗎？"]
+  ]},
+  {code:"E", zh:"轉機與行李", sentences:[
+    ["Where is the connecting flight gate?", "轉機的登機門在哪裡？"],
+    ["How much time do I have for my connection?", "我轉機有多少時間？"],
+    ["Do I need to collect my bags for the connecting flight?", "轉機需要先領行李嗎？"],
+    ["Where is the baggage claim area?", "行李提領處在哪裡？"],
+    ["Which carousel does my flight's luggage come out on?", "我的班機行李在哪個轉盤？"],
+    ["I can't find my luggage.", "我找不到我的行李。"],
+    ["My bag seems to be missing.", "我的行李好像不見了。"],
+    ["My suitcase was damaged during the flight.", "我的行李箱在運送過程中損壞了。"],
+    ["Could you help me file a lost luggage report?", "可以幫我申報行李遺失嗎？"],
+    ["How long will it take to locate my bag?", "找到我的行李大概要多久？"],
+    ["Could you deliver my luggage to my hotel?", "可以把我的行李送到飯店嗎？"],
+    ["Is there a luggage cart nearby?", "附近有行李推車嗎？"],
+    ["Where can I store my luggage for a few hours?", "我可以把行李寄放在哪裡幾個小時？"],
+    ["I missed my connecting flight.", "我錯過了轉機的班機。"],
+    ["Could you rebook me on the next flight?", "可以幫我改訂下一班飛機嗎？"]
+  ]},
+  {code:"F", zh:"飯店入住", sentences:[
+    ["I have a reservation under the name Chen.", "我用陳這個姓氏訂了房。"],
+    ["Could I get a room on a higher floor?", "可以給我高樓層的房間嗎？"],
+    ["What time is checkout tomorrow?", "明天退房時間是幾點？"],
+    ["Is breakfast included in the room rate?", "房價有包含早餐嗎？"],
+    ["Could you call a taxi for me, please?", "可以幫我叫一台計程車嗎？"],
+    ["Do you have a room with two beds?", "有兩張床的房間嗎？"],
+    ["Is there a non-smoking room available?", "有禁菸房嗎？"],
+    ["Could I get a quieter room?", "可以給我比較安靜的房間嗎？"],
+    ["What's the Wi-Fi password?", "Wi-Fi 密碼是多少？"],
+    ["Is parking available at the hotel?", "飯店有停車位嗎？"],
+    ["Could you hold my luggage before check-in?", "入住前可以先幫我保管行李嗎？"],
+    ["Is there an extra bed available for a child?", "可以加一張小孩的床嗎？"],
+    ["Could I get a room with a view?", "可以給我看得到風景的房間嗎？"],
+    ["What time does the front desk close?", "櫃檯幾點關閉？"],
+    ["Is there an elevator in this building?", "這棟建築有電梯嗎？"],
+    ["Could I check in a bit early?", "可以提早入住嗎？"],
+    ["Do you accept credit cards for payment?", "這裡可以刷卡付款嗎？"],
+    ["Could you show me to my room?", "可以帶我到我的房間嗎？"]
+  ]},
+  {code:"G", zh:"飯店服務", sentences:[
+    ["The air conditioning isn't working.", "冷氣沒辦法運作。"],
+    ["There's no hot water in my room.", "我房間沒有熱水。"],
+    ["Could I get extra towels, please?", "可以給我多一些毛巾嗎？"],
+    ["The Wi-Fi isn't working in my room.", "我房間的 Wi-Fi 不能用。"],
+    ["Could you send someone to fix the TV?", "可以派人來修電視嗎？"],
+    ["I'd like to request a wake-up call.", "我想要一個早晨叫醒服務。"],
+    ["Could I get a late checkout?", "可以延後退房嗎？"],
+    ["Is there room service available?", "有客房服務嗎？"],
+    ["Could I get my room cleaned?", "可以幫我打掃房間嗎？"],
+    ["I locked myself out of my room.", "我被鎖在房間外面了。"],
+    ["Could you recommend a good restaurant nearby?", "可以推薦附近好吃的餐廳嗎？"],
+    ["Is there a gym or pool in the hotel?", "飯店有健身房或游泳池嗎？"],
+    ["Could you store my luggage after checkout?", "退房後可以幫我保管行李嗎？"],
+    ["I'd like to extend my stay for one more night.", "我想多住一晚。"],
+    ["Could I get a receipt for my stay?", "可以給我住宿的收據嗎？"]
+  ]},
+  {code:"H", zh:"餐廳點餐", sentences:[
+    ["Could I see the menu, please?", "可以給我看菜單嗎？"],
+    ["I'm allergic to peanuts, so please leave them out.", "我對花生過敏，請不要加。"],
+    ["Could I get this without any spice?", "這道菜可以不要辣嗎？"],
+    ["Could we get the check, please?", "可以幫我們結帳嗎？"],
+    ["Is this dish spicy?", "這道菜會辣嗎？"],
+    ["Do you have an English menu?", "有英文菜單嗎？"],
+    ["What do you recommend?", "你們有推薦的餐點嗎？"],
+    ["Could we get a table for two?", "可以給我們兩人的位子嗎？"],
+    ["Is this seat taken?", "這個位子有人坐嗎？"],
+    ["Could I have some water, please?", "可以給我一些水嗎？"],
+    ["I'd like to order the same as him.", "我想跟他點一樣的。"],
+    ["Could you make this to go?", "這個可以外帶嗎？"],
+    ["Is there a vegetarian option?", "有素食選項嗎？"],
+    ["Could I have some more napkins?", "可以再給我一些餐巾紙嗎？"],
+    ["This isn't what I ordered.", "這不是我點的餐點。"],
+    ["Could we split the bill?", "可以分開付帳嗎？"],
+    ["Do you take reservations?", "你們可以訂位嗎？"],
+    ["How long is the wait for a table?", "要等多久才有位子？"],
+    ["Could I get a refill, please?", "可以續杯嗎？"],
+    ["Is service charge included in the price?", "價格有包含服務費嗎？"],
+    ["Could I get a doggy bag for the leftovers?", "剩下的可以幫我打包嗎？"],
+    ["What's the specialty of this restaurant?", "這家餐廳的招牌菜是什麼？"]
+  ]},
+  {code:"I", zh:"咖啡廳速食", sentences:[
+    ["Could I get a medium latte, please?", "我要一杯中杯拿鐵。"],
+    ["For here or to go?", "內用還是外帶？"],
+    ["To go, please.", "外帶，謝謝。"],
+    ["Could I get less sugar in that?", "可以少糖嗎？"],
+    ["Do you have any gluten-free options?", "有無麩質的選項嗎？"],
+    ["Could I get a receipt, please?", "可以給我收據嗎？"],
+    ["Is there a microwave I could use?", "這裡有微波爐可以用嗎？"],
+    ["Could you heat this up for me?", "可以幫我加熱這個嗎？"],
+    ["Do you sell SIM cards here?", "這裡有賣 SIM 卡嗎？"],
+    ["Where can I find bottled water?", "瓶裝水在哪裡？"],
+    ["Could I pay with cash?", "我可以用現金付款嗎？"],
+    ["Do you have a restroom I could use?", "這裡有洗手間可以用嗎？"],
+    ["Could I get a bag for these items?", "可以給我一個袋子裝這些東西嗎？"],
+    ["Is there an ATM nearby?", "附近有提款機嗎？"],
+    ["Do you have Wi-Fi here?", "這裡有 Wi-Fi 嗎？"]
+  ]},
+  {code:"J", zh:"問路與交通", sentences:[
+    ["Excuse me, how do I get to the train station?", "不好意思，請問要怎麼去火車站？"],
+    ["Is it within walking distance from here?", "從這裡走路可以到嗎？"],
+    ["Which bus goes downtown?", "哪一班公車會到市中心？"],
+    ["Could you show me on the map?", "可以在地圖上指給我看嗎？"],
+    ["How long does it take to get there by taxi?", "搭計程車過去要多久？"],
+    ["Where is the nearest subway station?", "最近的捷運站在哪裡？"],
+    ["Which platform does this train leave from?", "這班火車從哪個月台出發？"],
+    ["Do I need to transfer to another line?", "我需要轉乘其他路線嗎？"],
+    ["Where can I buy a ticket?", "我可以在哪裡買票？"],
+    ["How much is a ticket to the city center?", "到市中心的票多少錢？"],
+    ["Is this seat available?", "這個座位有人坐嗎？"],
+    ["Could you tell me when we arrive at this stop?", "到這一站的時候可以告訴我嗎？"],
+    ["Is this the right direction for downtown?", "這是往市中心的方向嗎？"],
+    ["What time does the last train leave?", "末班車幾點開？"],
+    ["Could you recommend the fastest way to get there?", "可以推薦最快到那裡的方式嗎？"],
+    ["Is there a shuttle bus to the airport?", "有到機場的接駁車嗎？"],
+    ["Where should I wait for the bus?", "我應該在哪裡等公車？"],
+    ["How often do the buses run?", "公車多久一班？"],
+    ["Could you tell me if I'm going the right way?", "可以告訴我這樣走對不對嗎？"],
+    ["Where is the exit for the museum?", "往博物館的出口在哪裡？"]
+  ]},
+  {code:"K", zh:"計程車租車", sentences:[
+    ["Could you take me to this address, please?", "可以載我到這個地址嗎？"],
+    ["How much will the fare be, approximately?", "大概車資是多少？"],
+    ["Could you turn on the meter, please?", "可以幫我開跳表嗎？"],
+    ["Could you stop here, please?", "可以在這裡停車嗎？"],
+    ["Could you wait for me for a few minutes?", "可以等我幾分鐘嗎？"],
+    ["I'd like to rent a car for three days.", "我想租車三天。"],
+    ["Does this come with insurance?", "這有包含保險嗎？"],
+    ["Is there an automatic transmission car available?", "有自排的車嗎？"],
+    ["Where should I return the car?", "我要在哪裡還車？"],
+    ["Could you fill up the tank, please?", "可以幫我加滿油嗎？"],
+    ["Where is the nearest gas station?", "最近的加油站在哪裡？"],
+    ["Do I need an international driver's license?", "我需要國際駕照嗎？"],
+    ["Is parking free at this location?", "這裡停車免費嗎？"],
+    ["Could you help me with the GPS?", "可以幫我設定導航嗎？"],
+    ["Is there a toll on this road?", "這條路需要收過路費嗎？"]
+  ]},
+  {code:"L", zh:"購物", sentences:[
+    ["How much does this cost in total?", "這個總共多少錢？"],
+    ["Do you accept credit cards?", "你們收信用卡嗎？"],
+    ["Do you have this in a smaller size?", "這件有小一號的嗎？"],
+    ["Could I try this on?", "我可以試穿這件嗎？"],
+    ["Where is the fitting room?", "試衣間在哪裡？"],
+    ["Do you have this in a different color?", "這個有其他顏色嗎？"],
+    ["Is this on sale?", "這個有在打折嗎？"],
+    ["Could you give me a discount?", "可以算便宜一點嗎？"],
+    ["Do you have a bigger size?", "有大一號的嗎？"],
+    ["Could I get a bag for this?", "可以給我一個袋子嗎？"],
+    ["Is this handmade?", "這是手工做的嗎？"],
+    ["Where can I find souvenirs?", "我可以在哪裡找到紀念品？"],
+    ["Could you recommend something popular here?", "可以推薦這裡熱門的商品嗎？"],
+    ["Is this the final price?", "這是最終價格嗎？"],
+    ["Could I pay in installments?", "可以分期付款嗎？"],
+    ["Do you ship internationally?", "你們有國際運送嗎？"],
+    ["Is this made of real leather?", "這是真皮做的嗎？"],
+    ["Could I return this if it doesn't fit?", "如果不合身可以退貨嗎？"],
+    ["Do you have a size chart?", "有尺寸表嗎？"],
+    ["What's your return policy?", "你們的退貨政策是什麼？"]
+  ]},
+  {code:"M", zh:"退稅包裝", sentences:[
+    ["Could I get a tax refund form?", "可以給我退稅單嗎？"],
+    ["Where can I claim my tax refund?", "我可以在哪裡申請退稅？"],
+    ["Could you wrap this as a gift?", "可以幫我包裝成禮物嗎？"],
+    ["Do I need my passport for the tax refund?", "退稅需要用到護照嗎？"],
+    ["What's the minimum amount for a tax refund?", "退稅的最低消費金額是多少？"],
+    ["Could I get separate receipts for each item?", "可以給我每件商品分開的收據嗎？"],
+    ["How long does the refund take to process?", "退稅要處理多久？"],
+    ["Can I get the refund in cash?", "可以現金退稅嗎？"],
+    ["Could you write the price on the box?", "可以把價格寫在盒子上嗎？"],
+    ["Is there a customs desk for tax refunds at the airport?", "機場有退稅的海關櫃檯嗎？"]
+  ]},
+  {code:"N", zh:"觀光景點", sentences:[
+    ["Could I get two tickets, please?", "可以給我兩張票嗎？"],
+    ["Is there a discount for students?", "學生有優惠嗎？"],
+    ["What time does this place close?", "這裡幾點關門？"],
+    ["Is photography allowed inside?", "裡面可以拍照嗎？"],
+    ["Could I book a guided tour?", "我可以預約導覽嗎？"],
+    ["Is there an audio guide available in English?", "有英文語音導覽嗎？"],
+    ["How long does the tour usually take?", "這個行程通常要多久？"],
+    ["Where is the entrance?", "入口在哪裡？"],
+    ["Is there a locker to store my bag?", "有可以寄放包包的置物櫃嗎？"],
+    ["Could you recommend a good time to visit?", "可以推薦一個好的參觀時間嗎？"],
+    ["Is there a gift shop here?", "這裡有禮品店嗎？"],
+    ["Could I skip the line with this ticket?", "這張票可以不用排隊嗎？"],
+    ["Is this ticket valid for the whole day?", "這張票整天都可以用嗎？"],
+    ["Are pets allowed here?", "這裡可以帶寵物嗎？"],
+    ["Could you take a photo of us, please?", "可以幫我們拍張照嗎？"]
+  ]},
+  {code:"O", zh:"銀行換匯", sentences:[
+    ["Where can I exchange currency?", "我可以在哪裡換匯？"],
+    ["What's the exchange rate today?", "今天的匯率是多少？"],
+    ["Could I exchange this into local currency?", "可以幫我換成當地貨幣嗎？"],
+    ["Is there a fee for currency exchange?", "換匯有手續費嗎？"],
+    ["Where's the nearest ATM?", "最近的提款機在哪裡？"],
+    ["Does this ATM accept foreign cards?", "這台提款機接受外國卡片嗎？"],
+    ["Could I get smaller bills, please?", "可以給我小面額的鈔票嗎？"],
+    ["My card was declined, could you check it?", "我的卡被拒絕了，可以幫我確認嗎？"],
+    ["Is there a limit on how much I can withdraw?", "提款有金額上限嗎？"],
+    ["Could I get some coins for the bus?", "可以給我一些硬幣搭公車嗎？"]
+  ]},
+  {code:"P", zh:"緊急狀況", sentences:[
+    ["I need to see a doctor right away.", "我需要馬上看醫生。"],
+    ["I lost my passport, can you help me?", "我的護照不見了，可以幫幫我嗎？"],
+    ["Could you call the police, please?", "可以幫我報警嗎？"],
+    ["I think I'm having an allergic reaction.", "我覺得我過敏發作了。"],
+    ["Where is the nearest hospital?", "最近的醫院在哪裡？"],
+    ["My wallet was stolen.", "我的錢包被偷了。"],
+    ["I need to contact my embassy.", "我需要聯絡我的大使館。"],
+    ["Could you call an ambulance?", "可以幫我叫救護車嗎？"],
+    ["I've lost my way, can you help me?", "我迷路了，可以幫幫我嗎？"],
+    ["My phone was stolen.", "我的手機被偷了。"],
+    ["I need to report a missing item.", "我需要申報物品遺失。"],
+    ["Is there someone who speaks English here?", "這裡有人會說英文嗎？"],
+    ["I'm feeling very unwell.", "我覺得很不舒服。"],
+    ["Could you help me find a pharmacy nearby?", "可以幫我找附近的藥局嗎？"],
+    ["My credit card is missing, I need to cancel it.", "我的信用卡不見了，我需要掛失。"],
+    ["There's been an accident, please help.", "發生意外了，請幫忙。"],
+    ["I need a copy of the police report.", "我需要一份報案證明。"],
+    ["Could you write down this address for me?", "可以幫我把這個地址寫下來嗎？"]
+  ]},
+  {code:"Q", zh:"看醫生藥局", sentences:[
+    ["I have a fever and a headache.", "我發燒又頭痛。"],
+    ["Do you have anything for a stomachache?", "有沒有治療胃痛的藥？"],
+    ["I have a cough and a sore throat.", "我咳嗽又喉嚨痛。"],
+    ["Could I get some painkillers?", "可以給我一些止痛藥嗎？"],
+    ["I'm allergic to certain medications.", "我對某些藥物過敏。"],
+    ["How many times a day should I take this?", "這個藥一天要吃幾次？"],
+    ["Do I need a prescription for this?", "這個需要處方箋嗎？"],
+    ["Could you recommend something for motion sickness?", "可以推薦暈車藥嗎？"],
+    ["I feel dizzy and nauseous.", "我覺得頭暈想吐。"],
+    ["Is there a walk-in clinic nearby?", "附近有不需要預約的診所嗎？"],
+    ["Does my insurance cover this?", "我的保險有理賠這個嗎？"],
+    ["Could I get a doctor's note?", "可以給我一份診斷證明嗎？"],
+    ["I twisted my ankle.", "我扭傷了腳踝。"],
+    ["Do you have any bandages or antiseptic cream?", "有繃帶或消毒藥膏嗎？"],
+    ["How long will it take for this to heal?", "這個需要多久才會好？"]
+  ]},
+  {code:"R", zh:"社交寒暄", sentences:[
+    ["Nice to meet you, my name is Amy.", "很高興認識你，我叫 Amy。"],
+    ["Where are you from?", "你來自哪裡？"],
+    ["How long have you been traveling?", "你已經旅行多久了？"],
+    ["What do you recommend I visit around here?", "你推薦我這附近去哪裡玩？"],
+    ["Do you come here often?", "你常來這裡嗎？"],
+    ["Could we take a photo together?", "我們可以一起拍張照嗎？"],
+    ["What's your favorite place in this city?", "你在這個城市最喜歡的地方是哪裡？"],
+    ["Thank you so much for your help.", "非常感謝你的幫忙。"],
+    ["It was really nice talking with you.", "跟你聊天真的很開心。"],
+    ["Could I get your contact information?", "可以跟你要聯絡方式嗎？"],
+    ["I hope we can stay in touch.", "希望我們可以保持聯絡。"],
+    ["What do you do for a living?", "你是做什麼工作的？"],
+    ["This is my first time in this country.", "這是我第一次來這個國家。"],
+    ["I really love the food here.", "我真的很喜歡這裡的食物。"],
+    ["Have a safe trip!", "祝你旅途平安！"]
+  ]},
+  {code:"S", zh:"電話網路", sentences:[
+    ["Where can I buy a local SIM card?", "我可以在哪裡買當地的 SIM 卡？"],
+    ["How much data does this plan include?", "這個方案包含多少流量？"],
+    ["Is there free Wi-Fi here?", "這裡有免費 Wi-Fi 嗎？"],
+    ["What's the Wi-Fi password?", "Wi-Fi 密碼是什麼？"],
+    ["Could you help me set up my phone?", "可以幫我設定手機嗎？"],
+    ["My phone isn't getting any signal.", "我的手機沒有訊號。"],
+    ["Is there an international calling option?", "有國際通話的選項嗎？"],
+    ["Could I rent a portable Wi-Fi device?", "我可以租借隨身 Wi-Fi 分享器嗎？"],
+    ["Where can I charge my phone?", "我可以在哪裡幫手機充電嗎？"],
+    ["Do you have an adapter I could borrow?", "有插頭轉接器可以借我嗎？"]
+  ]},
+  {code:"T", zh:"退房返程", sentences:[
+    ["I'd like to check out now.", "我現在要退房。"],
+    ["Could I get an invoice for my stay?", "可以給我住宿的發票嗎？"],
+    ["Could you help me arrange a ride to the airport?", "可以幫我安排到機場的車嗎？"],
+    ["What time should I leave to catch my flight?", "我幾點要出發才能趕上飛機？"],
+    ["Could I get a late checkout, please?", "可以幫我延後退房嗎？"],
+    ["Is there a shuttle to the airport from the hotel?", "飯店有到機場的接駁車嗎？"],
+    ["Could you keep my luggage until my flight?", "可以幫我保管行李到我搭機的時間嗎？"],
+    ["I had a great stay, thank you.", "我住得很愉快，謝謝。"],
+    ["Could I get a taxi to the airport?", "可以幫我叫一台到機場的計程車嗎？"],
+    ["Is online check-in available for my flight home?", "回程班機可以線上報到嗎？"],
+    ["Could you double check my flight time?", "可以幫我再確認一次班機時間嗎？"],
+    ["Thank you for everything during my stay.", "謝謝你們這段期間的照顧。"]
+  ]},
+  {code:"U", zh:"天氣話題", sentences:[
+    ["What's the weather like today?", "今天天氣如何？"],
+    ["Is it going to rain later?", "等一下會下雨嗎？"],
+    ["Should I bring an umbrella?", "我應該帶把傘嗎？"],
+    ["It's quite hot today, isn't it?", "今天滿熱的，對吧？"],
+    ["How's the weather this time of year?", "這個季節的天氣通常如何？"],
+    ["Is it usually this cold here?", "這裡通常這麼冷嗎？"],
+    ["What's the best season to visit?", "最適合來玩的季節是什麼時候？"],
+    ["Do you think the weather will clear up?", "你覺得天氣會放晴嗎？"],
+    ["It's quite windy outside.", "外面風滿大的。"],
+    ["Is there a typhoon coming this week?", "這禮拜會有颱風來嗎？"],
+    ["Could you recommend an indoor activity for a rainy day?", "下雨天可以推薦室內活動嗎？"],
+    ["It's freezing outside today.", "今天外面冷死了。"],
+    ["Is it humid here in summer?", "這裡夏天會很潮濕嗎？"],
+    ["What should I wear for this weather?", "這種天氣我應該穿什麼？"],
+    ["The forecast says it'll be sunny tomorrow.", "天氣預報說明天會出太陽。"]
+  ]},
+  {code:"V", zh:"拍照留念", sentences:[
+    ["Could you take a picture of me here?", "可以幫我在這裡拍張照嗎？"],
+    ["Could you take a few more, just in case?", "可以多拍幾張以防萬一嗎？"],
+    ["Would you like me to take a photo of you?", "需要我幫你拍照嗎？"],
+    ["Is it okay if I take a photo of this?", "我可以拍這個嗎？"],
+    ["Could you take a vertical photo, please?", "可以拍直的嗎？"],
+    ["Is flash photography allowed here?", "這裡可以用閃光燈拍照嗎？"],
+    ["Could you take a video instead?", "可以幫我錄影嗎？"],
+    ["Where's the best spot for photos around here?", "這附近哪裡拍照最好看？"],
+    ["Do you mind if I'm in your photo?", "你介意我入鏡嗎？"],
+    ["Could you send me the photo you took?", "可以把你拍的照片傳給我嗎？"],
+    ["This view is amazing, let's take a picture.", "這個景色太美了，我們拍張照吧。"],
+    ["Is there a drone-free zone here?", "這裡是禁止空拍的區域嗎？"]
+  ]},
+  {code:"W", zh:"夜生活酒吧", sentences:[
+    ["Could I see the drink menu, please?", "可以給我看酒單嗎？"],
+    ["What's a popular local drink here?", "這裡有什麼受歡迎的當地飲品？"],
+    ["Is there a cover charge to get in?", "進場需要收費嗎？"],
+    ["Could I get a table near the stage?", "可以給我靠近舞台的位子嗎？"],
+    ["What time does this place close?", "這裡幾點打烊？"],
+    ["Is this place open for another hour?", "這裡還會再開一個小時嗎？"],
+    ["Could I get a non-alcoholic option?", "有無酒精的選項嗎？"],
+    ["Is there live music tonight?", "今晚有現場音樂表演嗎？"],
+    ["Could you recommend a good bar around here?", "可以推薦附近不錯的酒吧嗎？"],
+    ["Is this place popular with locals?", "這裡當地人也常來嗎？"],
+    ["Do I need to show ID here?", "這裡需要出示證件嗎？"],
+    ["Could we get a round of drinks?", "可以給我們一輪飲料嗎？"],
+    ["Is smoking allowed on the terrace?", "露台可以抽菸嗎？"],
+    ["Could you call us a taxi when we leave?", "我們離開時可以幫我們叫計程車嗎？"],
+    ["What time do things really get busy here?", "這裡通常幾點會開始熱鬧？"]
+  ]},
+  {code:"X", zh:"海灘戶外", sentences:[
+    ["Is it safe to swim here?", "這裡游泳安全嗎？"],
+    ["Could I rent a beach chair?", "我可以租海灘椅嗎？"],
+    ["Is there a lifeguard on duty?", "這裡有救生員值班嗎？"],
+    ["Where can I rent snorkeling gear?", "我可以在哪裡租浮潛用具？"],
+    ["Is there a strong current today?", "今天海流很強嗎？"],
+    ["Could you recommend a good hiking trail?", "可以推薦不錯的健行步道嗎？"],
+    ["How difficult is this trail?", "這條步道難度如何？"],
+    ["Do I need special shoes for this hike?", "這個健行需要特殊的鞋子嗎？"],
+    ["Is there a place to rent bicycles nearby?", "附近有可以租腳踏車的地方嗎？"],
+    ["Could I book a boat tour?", "我可以預約船遊行程嗎？"],
+    ["Is sunscreen sold nearby?", "附近有賣防曬乳嗎？"],
+    ["Where's the nearest public shower?", "最近的公共淋浴間在哪裡？"],
+    ["Is camping allowed on this beach?", "這片海灘可以露營嗎？"],
+    ["What time does the sun set around here?", "這裡大概幾點日落？"],
+    ["Could you recommend a spot for watching the sunrise?", "可以推薦看日出的地方嗎？"]
+  ]},
+  {code:"Y", zh:"親子旅行", sentences:[
+    ["Is there a kids' menu available?", "有兒童餐點嗎？"],
+    ["Do you have a high chair for my child?", "有小孩用的高腳椅嗎？"],
+    ["Is there a playground nearby?", "附近有遊樂場嗎？"],
+    ["Is this attraction suitable for young children?", "這個景點適合小小孩嗎？"],
+    ["Could I get a stroller-friendly route?", "可以給我適合推嬰兒車的路線嗎？"],
+    ["Is there a baby changing station here?", "這裡有換尿布台嗎？"],
+    ["Do children get a discount on tickets?", "小孩票有優惠嗎？"],
+    ["Is there a family restroom available?", "有家庭廁所嗎？"],
+    ["My child is feeling sick, is there a clinic nearby?", "我的小孩不舒服，附近有診所嗎？"],
+    ["Could you warm up this baby bottle?", "可以幫我加熱這罐奶瓶嗎？"],
+    ["Is it safe for kids to swim here?", "這裡小孩游泳安全嗎？"],
+    ["Do you sell diapers here?", "這裡有賣尿布嗎？"],
+    ["Is there a height requirement for this ride?", "這個遊樂設施有身高限制嗎？"],
+    ["Could you keep an eye on my child for a moment?", "可以幫我看一下小孩一下下嗎？"],
+    ["Is there childcare service at this hotel?", "這間飯店有托兒服務嗎？"]
+  ]},
+  {code:"Z", zh:"商務出差", sentences:[
+    ["I'm here to attend a conference.", "我是來參加會議的。"],
+    ["Could you direct me to the meeting room?", "可以告訴我會議室怎麼走嗎？"],
+    ["I have a meeting scheduled at 10 a.m.", "我十點有安排一場會議。"],
+    ["Could I get a receipt for this expense?", "可以給我這筆費用的收據嗎？"],
+    ["Is there a business center in this hotel?", "這間飯店有商務中心嗎？"],
+    ["Could I print some documents here?", "我可以在這裡列印文件嗎？"],
+    ["Is there a quiet space for a phone call?", "有安靜的地方可以講電話嗎？"],
+    ["Could you recommend a place for a business dinner?", "可以推薦適合商務晚餐的地方嗎？"],
+    ["I need to send this by courier.", "我需要用快遞寄送這個。"],
+    ["Could I get an invoice for the company?", "可以給我公司要用的發票嗎？"],
+    ["Is there a projector available in the meeting room?", "會議室有投影機嗎？"],
+    ["I'm running a bit late for the meeting.", "我開會會遲到一點點。"],
+    ["Could you connect me to the conference Wi-Fi?", "可以幫我連上會議的 Wi-Fi 嗎？"],
+    ["Is there a dress code for this event?", "這個活動有服裝規定嗎？"],
+    ["It was a pleasure doing business with you.", "很高興能與您合作。"]
+  ]},
+  {code:"AA", zh:"郵局寄送", sentences:[
+    ["I'd like to send this package to Taiwan.", "我想把這個包裹寄到台灣。"],
+    ["How much would it cost to mail this?", "寄這個要多少錢？"],
+    ["How long will delivery take?", "送達大概要多久？"],
+    ["Could I get tracking for this package?", "這個包裹可以有追蹤嗎？"],
+    ["Do you sell boxes for shipping?", "這裡有賣寄送用的箱子嗎？"],
+    ["Could I buy some stamps, please?", "可以買一些郵票嗎？"],
+    ["Is there insurance available for this shipment?", "這個包裹可以加保險嗎？"],
+    ["Could you weigh this package for me?", "可以幫我秤這個包裹的重量嗎？"],
+    ["Where's the nearest post office?", "最近的郵局在哪裡？"],
+    ["Is there express shipping available?", "有快遞寄送服務嗎？"],
+    ["Does the contents need to be declared?", "裡面的東西需要申報嗎？"],
+    ["Could I get a customs form for this?", "可以給我這個的海關表格嗎？"]
+  ]},
+  {code:"AB", zh:"洗衣服務", sentences:[
+    ["Is there a laundry service at this hotel?", "這間飯店有洗衣服務嗎？"],
+    ["How much does it cost to wash a shirt?", "洗一件襯衫多少錢？"],
+    ["When will my laundry be ready?", "我的衣服什麼時候會洗好？"],
+    ["Is there a self-service laundromat nearby?", "附近有自助洗衣店嗎？"],
+    ["Could you dry-clean this jacket?", "這件外套可以乾洗嗎？"],
+    ["Do you have detergent I could use?", "有洗衣精可以用嗎？"],
+    ["Is there an iron I could borrow?", "有熨斗可以借嗎？"],
+    ["Could you remove this stain?", "可以幫我去除這個污漬嗎？"],
+    ["How long does the dryer take?", "烘乾機要多久？"],
+    ["Could I get this back by tomorrow?", "可以明天前洗好嗎？"]
+  ]},
+  {code:"AC", zh:"客訴退款", sentences:[
+    ["I'd like to make a complaint.", "我想要提出一個客訴。"],
+    ["This isn't what I was expecting.", "這跟我預期的不一樣。"],
+    ["I'd like a refund for this, please.", "我想要這個退款。"],
+    ["This product doesn't work properly.", "這個產品沒辦法正常運作。"],
+    ["I was overcharged for this.", "我被多收了錢。"],
+    ["Could I speak to the manager, please?", "可以請經理出來一下嗎？"],
+    ["I've been waiting for over an hour.", "我已經等超過一個小時了。"],
+    ["This isn't the quality I paid for.", "這不是我付錢應得的品質。"],
+    ["Could you fix this for me, please?", "可以幫我修這個嗎？"],
+    ["I was double-charged on my card.", "我的卡被重複扣款了。"],
+    ["This item arrived broken.", "這個東西送來的時候是壞的。"],
+    ["Could I get a replacement instead?", "可以換一個新的給我嗎？"],
+    ["I never received what I ordered.", "我從來沒收到我訂的東西。"],
+    ["Could you look into this for me?", "可以幫我查一下這件事嗎？"],
+    ["I'd like this matter resolved today.", "我希望今天能解決這件事。"]
+  ]},
+  {code:"AD", zh:"租借代步車", sentences:[
+    ["I'd like to rent a bicycle for the day.", "我想租一台腳踏車一整天。"],
+    ["Do you have an electric scooter for rent?", "有電動機車可以租嗎？"],
+    ["Is a helmet included with the rental?", "租金有包含安全帽嗎？"],
+    ["Where should I return the bike?", "我要在哪裡還腳踏車？"],
+    ["Is there a bike lane around here?", "這附近有自行車道嗎？"],
+    ["How much is it per hour?", "每小時多少錢？"],
+    ["Is there a deposit required?", "需要押金嗎？"],
+    ["Could you show me how this lock works?", "可以教我這個鎖怎麼用嗎？"],
+    ["Is this area safe to cycle in at night?", "這個區域晚上騎車安全嗎？"],
+    ["Do I need a license to rent this?", "租這個需要駕照嗎？"],
+    ["Where can I park the bike safely?", "我可以把腳踏車停在哪裡比較安全？"],
+    ["Could you check the tire pressure, please?", "可以幫我檢查一下胎壓嗎？"]
+  ]},
+  {code:"AE", zh:"訂房訂票問題", sentences:[
+    ["I made a reservation online, but it's not showing up.", "我線上訂了房，但系統沒有顯示。"],
+    ["Could you look up my booking by email?", "可以用我的電子信箱查詢訂單嗎？"],
+    ["I need to change the date of my reservation.", "我需要更改我的訂位日期。"],
+    ["Is this booking refundable?", "這個訂單可以退款嗎？"],
+    ["I never got a confirmation email.", "我沒有收到確認信。"],
+    ["Could you cancel this reservation for me?", "可以幫我取消這個訂位嗎？"],
+    ["There seems to be a mistake with my booking.", "我的訂單好像有問題。"],
+    ["Could I add one more person to this reservation?", "可以幫我在這個訂位多加一位嗎？"],
+    ["I booked this through a travel website.", "我是透過旅遊網站訂的。"],
+    ["Is my reservation confirmed?", "我的訂位確認了嗎？"],
+    ["Could you resend the confirmation to my phone?", "可以把確認信重寄到我的手機嗎？"],
+    ["I'd like to upgrade my booking.", "我想升等我的訂位。"]
+  ]},
+  {code:"AF", zh:"語言不通求助", sentences:[
+    ["Sorry, I don't speak much of the local language.", "不好意思，我不太會講這裡的語言。"],
+    ["Could you speak a little more slowly, please?", "可以講慢一點嗎？"],
+    ["Could you write that down for me?", "可以幫我寫下來嗎？"],
+    ["Does anyone here speak English?", "這裡有人會說英文嗎？"],
+    ["Could you repeat that, please?", "可以再說一次嗎？"],
+    ["I don't quite understand, could you explain again?", "我不太懂，可以再解釋一次嗎？"],
+    ["Could I use a translation app to communicate?", "我可以用翻譯軟體溝通嗎？"],
+    ["Is there a way you could show me instead?", "有沒有辦法直接示範給我看？"],
+    ["Sorry, could you say that in simpler words?", "不好意思，可以用簡單一點的字說嗎？"],
+    ["I'll type it out so you can read it.", "我打字給你看好了。"],
+    ["Thank you for being so patient with me.", "謝謝你這麼有耐心。"],
+    ["I think there's a misunderstanding, let me clarify.", "我覺得有點誤會，讓我澄清一下。"]
+  ]},
+  {code:"AG", zh:"打招呼寒暄", sentences:[
+    ["Hi, how are you doing today?", "嗨，你今天好嗎？"],
+    ["Good morning, did you sleep well?", "早安，你睡得好嗎？"],
+    ["Long time no see, how have you been?", "好久不見，你最近好嗎？"],
+    ["It's nice to see you again.", "很高興再見到你。"],
+    ["How's your day going so far?", "你今天過得如何？"],
+    ["What have you been up to lately?", "你最近在忙什麼？"],
+    ["It's a pleasure to finally meet you.", "終於見到你了，真開心。"],
+    ["Have a good one!", "祝你有美好的一天！"],
+    ["Take care, see you next time.", "保重，下次見。"],
+    ["Good to see you're doing well.", "很高興看到你過得不錯。"],
+    ["How's everything going with you?", "你一切都還好嗎？"],
+    ["I hope you're having a great day.", "希望你今天過得愉快。"],
+    ["It's been a while since we last talked.", "我們好一陣子沒聊了。"],
+    ["Say hi to your family for me.", "幫我跟你的家人問好。"],
+    ["Take it easy, I'll talk to you soon.", "放輕鬆，我們很快再聊。"]
+  ]},
+  {code:"AH", zh:"表達感受", sentences:[
+    ["I'm feeling a bit tired today.", "我今天覺得有點累。"],
+    ["I'm really excited about this trip.", "我對這趟旅行真的很興奮。"],
+    ["I'm a little nervous about the flight.", "我對這趟飛行有點緊張。"],
+    ["I'm so relieved everything worked out.", "一切順利我真的鬆了一口氣。"],
+    ["I feel a bit homesick right now.", "我現在有點想家。"],
+    ["I'm really happy we came here.", "我真的很開心我們來這裡。"],
+    ["I'm a bit overwhelmed by all the choices.", "這麼多選擇讓我有點不知所措。"],
+    ["I'm feeling much better now, thanks.", "我現在感覺好多了，謝謝。"],
+    ["I was a bit worried, but it's fine now.", "我原本有點擔心，不過現在沒事了。"],
+    ["I'm not in the mood for that right now.", "我現在沒有心情做那個。"],
+    ["I'm proud of how far we've come.", "我為我們走到這裡感到驕傲。"],
+    ["I feel a bit under the weather today.", "我今天覺得有點不舒服。"],
+    ["That really made my day.", "那真的讓我今天很開心。"],
+    ["I'm grateful for all your help.", "我很感謝你所有的幫忙。"],
+    ["I'm looking forward to tomorrow.", "我很期待明天。"]
+  ]},
+  {code:"AI", zh:"日常作息", sentences:[
+    ["What time do you usually wake up?", "你通常幾點起床？"],
+    ["I try to go for a walk every morning.", "我每天早上都會盡量去散步。"],
+    ["What time does breakfast start here?", "這裡早餐幾點開始？"],
+    ["I usually have a light breakfast.", "我通常吃簡單的早餐。"],
+    ["What are your plans for this afternoon?", "你今天下午有什麼計畫？"],
+    ["I need to head back before it gets dark.", "我需要在天黑前回去。"],
+    ["What time do you usually go to bed?", "你通常幾點睡覺？"],
+    ["I like to relax a bit before dinner.", "我喜歡在晚餐前放鬆一下。"],
+    ["Let's meet up around noon.", "我們中午左右碰面吧。"],
+    ["I'm not much of a morning person.", "我不是個晨型人。"],
+    ["I need to get some rest before tomorrow.", "我需要在明天之前好好休息。"],
+    ["What's your daily routine like while traveling?", "你旅行時的日常作息是怎樣的？"],
+    ["I usually check my phone first thing in the morning.", "我通常早上起床第一件事就是看手機。"],
+    ["Let's grab something quick before we head out.", "我們出發前先隨便吃點東西吧。"],
+    ["I like to plan my day the night before.", "我喜歡前一晚就規劃好隔天的行程。"]
+  ]},
+  {code:"AJ", zh:"興趣嗜好", sentences:[
+    ["What do you like to do in your free time?", "你空閒時間喜歡做什麼？"],
+    ["I really enjoy hiking on the weekends.", "我週末很喜歡去健行。"],
+    ["Do you have any hobbies you're passionate about?", "你有什麼很熱衷的興趣嗎？"],
+    ["I've always wanted to try surfing.", "我一直都想試試看衝浪。"],
+    ["I love taking photos when I travel.", "我旅行時很喜歡拍照。"],
+    ["Do you play any musical instruments?", "你會彈奏什麼樂器嗎？"],
+    ["I'm really into local food and cooking.", "我對當地美食和料理很有興趣。"],
+    ["What kind of music do you usually listen to?", "你通常聽什麼樣的音樂？"],
+    ["I enjoy reading while I travel.", "我旅行時喜歡看書。"],
+    ["Do you like outdoor activities?", "你喜歡戶外活動嗎？"],
+    ["I collect small souvenirs from every trip.", "我每趟旅行都會收集一些小紀念品。"],
+    ["I've picked up a few hobbies since I started traveling.", "自從開始旅行後我培養了一些興趣。"],
+    ["Do you enjoy trying new sports?", "你喜歡嘗試新的運動嗎？"],
+    ["I like to sketch the places I visit.", "我喜歡把去過的地方畫下來。"],
+    ["What's something you'd love to learn someday?", "有什麼是你以後想學的嗎？"]
+  ]},
+  {code:"AK", zh:"意見表達", sentences:[
+    ["I think that's a great idea.", "我覺得那是個好主意。"],
+    ["I'm not so sure about that.", "我不太確定耶。"],
+    ["I completely agree with you.", "我完全同意你的看法。"],
+    ["I see it a little differently.", "我的看法有點不太一樣。"],
+    ["That makes a lot of sense to me.", "這對我來說很合理。"],
+    ["I'm not really convinced by that.", "我不太被這個說服。"],
+    ["In my opinion, this is the better option.", "我認為這是比較好的選項。"],
+    ["I guess it depends on the situation.", "我想這要看情況。"],
+    ["I'd rather go with the other choice.", "我比較想選另一個選項。"],
+    ["That's a fair point, actually.", "那其實是個很有道理的觀點。"],
+    ["I disagree, but I understand your reasoning.", "我不同意，但我理解你的理由。"],
+    ["Let's just go with whatever works best for everyone.", "我們就選對大家都最好的方式吧。"],
+    ["I don't have a strong opinion either way.", "我對這件事沒有特別的意見。"],
+    ["That's exactly what I was thinking.", "那正是我想的。"],
+    ["Let's agree to disagree on this one.", "這件事我們就各自保留意見吧。"]
+  ]},
+  {code:"AL", zh:"道歉感謝", sentences:[
+    ["I'm really sorry for the inconvenience.", "造成不便真的很抱歉。"],
+    ["Thank you so much for your understanding.", "非常感謝你的體諒。"],
+    ["Sorry for the confusion earlier.", "抱歉稍早造成的誤會。"],
+    ["I really appreciate all your help today.", "我真的很感激你今天所有的幫忙。"],
+    ["Sorry to bother you again.", "抱歉又打擾你了。"],
+    ["Thank you, that means a lot to me.", "謝謝你，這對我來說意義重大。"],
+    ["I apologize for being late.", "抱歉我遲到了。"],
+    ["Thanks for being so patient with me.", "謝謝你這麼有耐心。"],
+    ["I'm sorry, I didn't mean to interrupt.", "抱歉，我不是故意要打斷的。"],
+    ["Thank you for taking the time to help.", "謝謝你花時間幫忙。"],
+    ["Sorry, that was my mistake.", "抱歉，那是我的錯。"],
+    ["I can't thank you enough for this.", "我真的非常感謝你做的這一切。"]
+  ]},
+  {code:"AM", zh:"請求幫忙", sentences:[
+    ["Could you help me with something, please?", "可以請你幫我一個忙嗎？"],
+    ["Would you mind giving me a hand with this?", "你介意幫我一下嗎？"],
+    ["I could really use some help right now.", "我現在真的需要一些幫忙。"],
+    ["Could you point me in the right direction?", "可以幫我指出正確的方向嗎？"],
+    ["Is there someone who could assist me here?", "這裡有人可以協助我嗎？"],
+    ["Could you help me carry this?", "可以幫我拿這個嗎？"],
+    ["I'm not sure how this works, could you show me?", "我不太清楚這個怎麼用，可以教我嗎？"],
+    ["Would it be too much trouble to ask for help?", "麻煩你幫忙會不會太打擾？"],
+    ["Could you lend me a hand for a second?", "可以借我幫個忙一下嗎？"],
+    ["I'd really appreciate some assistance here.", "這裡我真的很需要協助。"],
+    ["Could someone help me figure this out?", "有人可以幫我搞懂這個嗎？"],
+    ["Thanks for stepping in to help.", "謝謝你出手幫忙。"]
+  ]},
+  {code:"AN", zh:"安排計畫", sentences:[
+    ["Are you free this afternoon?", "你今天下午有空嗎？"],
+    ["Let's meet up around six.", "我們六點左右碰面吧。"],
+    ["Does that time work for you?", "那個時間你可以嗎？"],
+    ["Could we push our plans back an hour?", "我們可以把計畫延後一個小時嗎？"],
+    ["I might be running a little late.", "我可能會晚到一點。"],
+    ["Let's plan to meet at the entrance.", "我們約在入口碰面吧。"],
+    ["What do you think about doing this tomorrow instead?", "你覺得改成明天做這個怎麼樣？"],
+    ["I'll text you when I'm on my way.", "我出發時會傳訊息給你。"],
+    ["Let's keep tomorrow free for something relaxing.", "我們把明天留給輕鬆一點的活動吧。"],
+    ["Could we reschedule for another day?", "我們可以改約其他天嗎？"],
+    ["I'm flexible, whatever time works for you.", "我時間很彈性，你方便的時間都可以。"],
+    ["Let's finalize our plans tonight.", "我們今晚把計畫定下來吧。"],
+    ["I'll let you know if anything changes.", "如果有任何變動我會讓你知道。"],
+    ["Shall we make it a bit earlier?", "我們要不要提早一點？"],
+    ["Let's just play it by ear.", "我們就隨機應變吧。"]
+  ]},
+  {code:"AO", zh:"講電話", sentences:[
+    ["Hello, may I speak with Mr. Lee, please?", "你好，請問李先生在嗎？"],
+    ["Sorry, could you speak up a little?", "不好意思，可以講大聲一點嗎？"],
+    ["I'll call you back in a few minutes.", "我幾分鐘後回撥給你。"],
+    ["The line is a bit unclear, could you repeat that?", "電話有點聽不清楚，可以再說一次嗎？"],
+    ["Could you hold on for a moment, please?", "可以稍等一下嗎？"],
+    ["I think we got disconnected earlier.", "我們剛才電話好像斷了。"],
+    ["Could I leave a message for him?", "我可以留言給他嗎？"],
+    ["I'll send you the details by text instead.", "我改用簡訊傳細節給你。"],
+    ["Sorry, I missed your call earlier.", "抱歉，我剛才錯過你的來電。"],
+    ["Could you call me back once you're free?", "你有空的時候可以回電給我嗎？"],
+    ["I'm actually in the middle of something, can I call you later?", "我現在正好在忙，我可以等一下回電給你嗎？"],
+    ["Thanks for calling, talk to you soon.", "謝謝你打來，之後再聊。"]
+  ]},
+  {code:"AP", zh:"生活閒聊", sentences:[
+    ["So, what brings you to this city?", "那你是為了什麼來這座城市呢？"],
+    ["How long are you planning to stay here?", "你打算在這裡待多久？"],
+    ["Is this your first time traveling alone?", "這是你第一次一個人旅行嗎？"],
+    ["What's your favorite part of the trip so far?", "到目前為止你最喜歡這趟旅行的哪個部分？"],
+    ["Have you tried the local food yet?", "你有試過當地的食物了嗎？"],
+    ["What made you choose this destination?", "是什麼讓你選擇這個目的地？"],
+    ["Do you usually travel a lot?", "你平常經常旅行嗎？"],
+    ["What's next on your itinerary?", "你行程接下來要去哪？"],
+    ["How are you finding the city so far?", "你目前覺得這座城市怎麼樣？"],
+    ["Is the weather usually like this here?", "這裡的天氣通常都是這樣嗎？"],
+    ["What do you do back home?", "你在家鄉是做什麼工作的？"],
+    ["Are you traveling for work or for fun?", "你這趟是出差還是玩樂？"],
+    ["What's the best advice you'd give a first-time visitor?", "你會給第一次來的人什麼建議？"],
+    ["Do you have any trip highlights so far?", "到目前為止有什麼旅行亮點嗎？"],
+    ["It was great chatting with you, safe travels!", "跟你聊天很開心，祝你旅途平安！"]
+  ]},
+  {code:"AQ", zh:"描述人事物", sentences:[
+    ["It's the tall building right over there.", "就是那邊那棟高的建築物。"],
+    ["It's about the size of a shoebox.", "大概鞋盒那麼大。"],
+    ["It's a bit further down this street.", "就在這條街再過去一點。"],
+    ["It's the one with the red sign.", "就是有紅色招牌的那間。"],
+    ["It looks kind of like this.", "它看起來有點像這樣。"],
+    ["It's not too far from here, maybe ten minutes.", "離這裡不遠，大概十分鐘。"],
+    ["It's shaped a bit like a triangle.", "它的形狀有點像三角形。"],
+    ["It's the same color as this one.", "它跟這個顏色一樣。"],
+    ["It's a little smaller than I expected.", "它比我預期的小一點。"],
+    ["It's right next to the coffee shop.", "就在咖啡店旁邊。"],
+    ["It's on the second floor, near the elevator.", "在二樓，靠近電梯的地方。"],
+    ["It's made of some kind of light fabric.", "它是用某種輕的布料做的。"],
+    ["It smells really good, what is it?", "這聞起來很香，這是什麼？"],
+    ["It tastes a bit sweeter than I thought.", "它吃起來比我想的甜一點。"],
+    ["It's louder than I expected.", "它比我想像的還吵。"]
+  ]},
+  {code:"AR", zh:"詢問資訊", sentences:[
+    ["Could you tell me more about this place?", "可以跟我多介紹一下這個地方嗎？"],
+    ["What's the history behind this building?", "這棟建築的歷史是什麼？"],
+    ["Is there an information desk nearby?", "附近有服務台嗎？"],
+    ["Do you have a brochure in English?", "有英文的簡介手冊嗎？"],
+    ["Could you explain how this works?", "可以解釋一下這個怎麼運作嗎？"],
+    ["What's the best way to find out more?", "要多了解一點最好的方式是什麼？"],
+    ["Is there a website where I can check this?", "有網站可以讓我查這個嗎？"],
+    ["Could you tell me what this sign means?", "可以告訴我這個標誌是什麼意思嗎？"],
+    ["Is there someone I could ask about this?", "有沒有人可以讓我問這件事？"],
+    ["What's the proper way to do this here?", "這裡正確的做法是什麼？"],
+    ["Could you give me some background on this?", "可以給我一些這個的背景資訊嗎？"],
+    ["Is this information up to date?", "這個資訊是最新的嗎？"],
+    ["Where can I find more details about this event?", "我可以在哪裡找到這個活動的更多細節？"],
+    ["Could you clarify what this fee is for?", "可以說明一下這個費用是做什麼用的嗎？"],
+    ["Is there a customer service number I could call?", "有沒有客服電話可以打？"]
+  ]},
+  {code:"AS", zh:"表達喜好", sentences:[
+    ["I really like this place.", "我真的很喜歡這個地方。"],
+    ["This isn't really my thing.", "這不太是我喜歡的類型。"],
+    ["I'm a big fan of local street food.", "我很喜歡當地的路邊小吃。"],
+    ["I'm not a huge fan of spicy food.", "我不太喜歡吃辣的食物。"],
+    ["I prefer quieter places over crowded ones.", "比起擁擠的地方我更喜歡安靜的地方。"],
+    ["This is exactly my kind of place.", "這正是我喜歡的地方。"],
+    ["I could do without the crowds, honestly.", "老實說我不太喜歡人擠人。"],
+    ["I'd choose this over that any day.", "我隨時都會選這個而不是那個。"],
+    ["I really don't mind either option.", "這兩個選項我都沒差。"],
+    ["This is probably my favorite part of the trip.", "這大概是這趟旅行我最喜歡的部分。"],
+    ["I'm more into nature than city life.", "比起城市生活我更喜歡大自然。"],
+    ["Honestly, this exceeded my expectations.", "老實說這超出我的預期。"]
+  ]},
+  {code:"AT", zh:"提出建議", sentences:[
+    ["Why don't we try that place instead?", "我們何不試試那個地方？"],
+    ["Maybe we should head back before it gets late.", "也許我們該在天黑前回去。"],
+    ["How about we split up and meet later?", "我們要不要分開行動，之後再會合？"],
+    ["I'd suggest booking this in advance.", "我建議提前預訂這個。"],
+    ["Maybe it's worth checking the reviews first.", "也許值得先查一下評價。"],
+    ["Let's try a different route this time.", "這次我們試試不同的路線吧。"],
+    ["You might want to bring a jacket, just in case.", "你可能想帶件外套，以防萬一。"],
+    ["It'd be a good idea to arrive a bit early.", "提早到會是個不錯的主意。"],
+    ["Why not ask the front desk for suggestions?", "何不問問櫃檯的建議？"],
+    ["I think it's better to avoid rush hour.", "我覺得最好避開尖峰時段。"],
+    ["Let's give this place a try since it's nearby.", "既然這裡很近，我們就試試看吧。"],
+    ["You should definitely try the local specialty.", "你一定要試試當地的特色料理。"]
+  ]},
+  {code:"AU", zh:"時間與數字", sentences:[
+    ["What time is it right now?", "現在幾點？"],
+    ["Could you tell me the exact time?", "可以告訴我確切的時間嗎？"],
+    ["We have about twenty minutes left.", "我們還剩大約二十分鐘。"],
+    ["It's almost half past three.", "現在快三點半了。"],
+    ["Could you repeat that number, please?", "可以再說一次那個數字嗎？"],
+    ["That comes out to about fifty dollars.", "這樣加起來大概五十元。"],
+    ["Could you write down the price for me?", "可以幫我把價格寫下來嗎？"],
+    ["We still have plenty of time before that.", "在那之前我們還有很多時間。"],
+    ["It should take roughly two hours.", "這大概需要兩個小時。"],
+    ["Let's meet in about fifteen minutes.", "我們大概十五分鐘後碰面吧。"],
+    ["Could you give me the total in local currency?", "可以給我當地貨幣的總金額嗎？"],
+    ["That's a bit more than I expected.", "那比我預期的多一點。"],
+    ["We're running about ten minutes behind schedule.", "我們比預定行程晚了大概十分鐘。"],
+    ["Could you round that up for me?", "可以幫我把數字湊整嗎？"],
+    ["It's roughly a five-minute walk from here.", "從這裡走過去大約五分鐘。"]
+  ]},
+  {code:"AV", zh:"租屋長住", sentences:[
+    ["I'm looking for a place to rent for a month.", "我在找可以租一個月的地方。"],
+    ["Is the apartment furnished?", "這間公寓有附家具嗎？"],
+    ["Are utilities included in the rent?", "房租有包含水電費嗎？"],
+    ["Is there a lease I need to sign?", "需要簽租約嗎？"],
+    ["How much is the deposit?", "押金是多少？"],
+    ["Is there Wi-Fi included?", "有包含 Wi-Fi 嗎？"],
+    ["Could I see the apartment before deciding?", "我可以先看過公寓再決定嗎？"],
+    ["Is there a laundry machine in the unit?", "這個單位有洗衣機嗎？"],
+    ["What's the neighborhood like?", "這個社區怎麼樣？"],
+    ["Is it close to public transportation?", "這裡離大眾運輸近嗎？"],
+    ["Could I get a shorter lease term?", "可以簽比較短期的租約嗎？"],
+    ["Is subletting allowed here?", "這裡可以轉租嗎？"],
+    ["Who should I contact for maintenance issues?", "有維修問題要聯絡誰？"],
+    ["Is there a curfew or house rules I should know?", "有門禁或住宿規則要注意嗎？"],
+    ["When is the rent due each month?", "每個月房租什麼時候要繳？"]
+  ]},
+  {code:"AW", zh:"寵物同行", sentences:[
+    ["Is this hotel pet-friendly?", "這間飯店可以帶寵物嗎？"],
+    ["Is there an extra fee for bringing a pet?", "帶寵物有額外費用嗎？"],
+    ["Is there a park nearby where my dog can run?", "附近有可以讓狗狗跑的公園嗎？"],
+    ["Do you have pet food available here?", "這裡有賣寵物食品嗎？"],
+    ["Is my pet allowed in the cabin during the flight?", "我的寵物可以在飛機客艙裡嗎？"],
+    ["Do I need a health certificate for my pet?", "我的寵物需要健康證明嗎？"],
+    ["Is there a vet clinic nearby?", "附近有獸醫診所嗎？"],
+    ["Are pets allowed on this train?", "這班火車可以帶寵物嗎？"],
+    ["Could you recommend a pet-sitting service?", "可以推薦寵物托管服務嗎？"],
+    ["Is there a weight limit for pets on this flight?", "這班飛機的寵物有重量限制嗎？"],
+    ["Does the room come with a pet bed?", "房間有附寵物床嗎？"],
+    ["Is there a designated area for pets here?", "這裡有指定的寵物區域嗎？"],
+    ["My pet needs some water, is that okay?", "我的寵物需要喝點水，可以嗎？"],
+    ["Are there quarantine requirements for pets entering the country?", "寵物入境有隔離規定嗎？"],
+    ["Could you point me to a pet supply store?", "可以告訴我寵物用品店在哪嗎？"]
+  ]},
+  {code:"AX", zh:"婚禮活動", sentences:[
+    ["Congratulations on your wedding!", "恭喜你們結婚！"],
+    ["What time does the ceremony start?", "婚禮幾點開始？"],
+    ["Where should I sit?", "我應該坐哪裡？"],
+    ["Is there a dress code for this event?", "這個活動有服裝規定嗎？"],
+    ["Could you tell me where the reception is?", "可以告訴我喜宴在哪裡嗎？"],
+    ["I brought a small gift for the couple.", "我帶了一份小禮物給新人。"],
+    ["What a beautiful venue for a wedding!", "這個婚禮場地真漂亮！"],
+    ["Is photography allowed during the ceremony?", "婚禮儀式中可以拍照嗎？"],
+    ["Could you point me to the restroom?", "可以告訴我洗手間在哪裡嗎？"],
+    ["I wish you both a lifetime of happiness.", "祝你們白頭偕老。"],
+    ["What time does the reception end?", "喜宴幾點結束？"],
+    ["Thank you for inviting me to your special day.", "謝謝你邀請我參加你們的大日子。"]
+  ]},
+  {code:"AY", zh:"學生交換", sentences:[
+    ["I'm here as an exchange student for one semester.", "我是來這裡交換一學期的學生。"],
+    ["Where is the international student office?", "國際學生辦公室在哪裡？"],
+    ["Could you help me register for classes?", "可以幫我登記選課嗎？"],
+    ["Is there student housing available?", "有學生宿舍嗎？"],
+    ["Do I need a student visa for this program?", "這個課程需要學生簽證嗎？"],
+    ["Is there an orientation for new students?", "新生有說明會嗎？"],
+    ["Could you tell me where the library is?", "可以告訴我圖書館在哪裡嗎？"],
+    ["Is there a student discount for this?", "這個有學生優惠嗎？"],
+    ["Who's my academic advisor?", "我的指導老師是誰？"],
+    ["Are there any clubs for international students?", "有給國際學生參加的社團嗎？"],
+    ["Could I get a copy of my transcript?", "可以給我一份成績單嗎？"],
+    ["Is there a curfew at the dormitory?", "宿舍有門禁時間嗎？"]
+  ]},
+  {code:"AZ", zh:"天災應變", sentences:[
+    ["Is there an earthquake safety plan at this hotel?", "這間飯店有地震應變計畫嗎？"],
+    ["Where's the nearest emergency exit?", "最近的緊急出口在哪裡？"],
+    ["Is a typhoon expected to hit this area?", "這個地區預計會有颱風來嗎？"],
+    ["Should we evacuate the area?", "我們應該撤離這個地區嗎？"],
+    ["Is it safe to go outside right now?", "現在出去外面安全嗎？"],
+    ["Where's the designated shelter nearby?", "附近指定的避難所在哪裡？"],
+    ["Are the flights affected by the storm?", "班機有受到暴風影響嗎？"],
+    ["Could you tell me the latest weather update?", "可以告訴我最新的天氣資訊嗎？"],
+    ["Is the road still passable after the flooding?", "淹水後這條路還能通行嗎？"],
+    ["Do we need to stock up on water and food?", "我們需要囤積水和食物嗎？"],
+    ["Is there an emergency alert system I should know about?", "有什麼緊急警報系統我應該知道的嗎？"],
+    ["Thank goodness everyone is safe.", "還好大家都平安。"]
+  ]},
+  {code:"BA", zh:"料理細節", sentences:[
+    ["How is this dish usually prepared?", "這道菜通常是怎麼料理的？"],
+    ["Is this cooked or served raw?", "這是煮熟的還是生的？"],
+    ["What's the main ingredient in this?", "這道菜的主要食材是什麼？"],
+    ["Could I get this a little less oily?", "這個可以少油一點嗎？"],
+    ["Is this dish traditionally eaten with rice?", "這道菜傳統上是配飯吃的嗎？"],
+    ["Could you tell me how spicy this is on a scale?", "可以告訴我這個辣度大概是多少嗎？"],
+    ["Is this a local specialty?", "這是當地的特色料理嗎？"],
+    ["Could I get the sauce on the side?", "醬料可以分開放嗎？"],
+    ["Is this dish usually shared?", "這道菜通常是共享的嗎？"],
+    ["What's the best way to eat this?", "這個最好的吃法是什麼？"],
+    ["Is this served hot or cold?", "這是熱的還是冷的？"],
+    ["Could you recommend a pairing for this dish?", "可以推薦搭配這道菜的東西嗎？"],
+    ["Is this suitable for someone with a dairy allergy?", "這個適合對乳製品過敏的人吃嗎？"],
+    ["How long does this dish take to prepare?", "這道菜要準備多久？"],
+    ["Is this portion meant for one person?", "這份量是一人份的嗎？"]
+  ]},
+  {code:"BB", zh:"健身運動", sentences:[
+    ["Is there a gym I could use nearby?", "附近有健身房可以用嗎？"],
+    ["Are there any running trails around here?", "這附近有跑步的路線嗎？"],
+    ["Could I join a yoga class here?", "我可以在這裡參加瑜珈課嗎？"],
+    ["Is there a day pass available for the gym?", "健身房有單日通行證嗎？"],
+    ["Do you rent out sports equipment?", "這裡有租借運動器材嗎？"],
+    ["Is there a swimming pool open to guests?", "有開放給房客使用的游泳池嗎？"],
+    ["Where can I watch a local sports match?", "我可以在哪裡看當地的體育比賽？"],
+    ["Could you recommend a good spot for cycling?", "可以推薦一個適合騎腳踏車的地方嗎？"],
+    ["Is there a fee to use the fitness center?", "使用健身中心需要費用嗎？"],
+    ["Are group fitness classes included?", "有包含團體健身課程嗎？"],
+    ["What time does the gym open?", "健身房幾點開？"],
+    ["Could I book a court for badminton?", "我可以預約羽球場地嗎？"]
+  ]},
+  {code:"BC", zh:"修理維修", sentences:[
+    ["My phone screen is cracked, is there a repair shop nearby?", "我的手機螢幕裂了，附近有維修店嗎？"],
+    ["Could you fix this zipper for me?", "可以幫我修這個拉鍊嗎？"],
+    ["My charger stopped working, do you sell replacements?", "我的充電器壞了，這裡有賣替代品嗎？"],
+    ["The lock on my suitcase is stuck.", "我的行李箱鎖卡住了。"],
+    ["Could you take a look at this for me?", "可以幫我看一下這個嗎？"],
+    ["How much would it cost to repair this?", "修這個要多少錢？"],
+    ["How long would the repair take?", "修理要花多久時間？"],
+    ["Is there a shoe repair shop around here?", "這附近有修鞋店嗎？"],
+    ["My umbrella broke in the wind.", "我的傘在風中壞掉了。"],
+    ["Could you replace this battery for me?", "可以幫我更換這個電池嗎？"],
+    ["Is it possible to fix this today?", "今天有辦法修好嗎？"],
+    ["Do you have the parts needed for this repair?", "這裡有這個維修需要的零件嗎？"]
+  ]},
+  {code:"BD", zh:"比較句型", sentences:[
+    ["Which one is better, this or that?", "這個跟那個哪個比較好？"],
+    ["This one seems a bit more expensive.", "這個看起來貴一點。"],
+    ["Is there a cheaper option than this?", "有比這個便宜的選擇嗎？"],
+    ["This place is much quieter than the last one.", "這裡比上一個地方安靜多了。"],
+    ["Is this faster than taking the bus?", "這個會比搭公車快嗎？"],
+    ["That option looks more convenient to me.", "那個選項對我來說比較方便。"],
+    ["This tastes better than I expected.", "這個比我預期的好吃。"],
+    ["Which route is shorter?", "哪條路線比較短？"],
+    ["This is the biggest one you have, right?", "這是你們最大的一個，對吧？"],
+    ["Is there a better time to visit than now?", "有比現在更好的參觀時間嗎？"],
+    ["This looks similar to what I saw earlier.", "這個看起來跟我剛才看到的很像。"],
+    ["That was way more crowded than I thought.", "那裡比我想的還擁擠很多。"],
+    ["This is a lot more comfortable than the other one.", "這個比另一個舒服很多。"],
+    ["Is this the same price as before?", "這個跟之前的價格一樣嗎？"],
+    ["This is definitely worth the extra cost.", "這個絕對值得多花這筆錢。"]
+  ]},
+  {code:"BF", zh:"道別祝福", sentences:[
+    ["It was wonderful meeting you, take care.", "很高興認識你，保重。"],
+    ["I hope our paths cross again someday.", "希望我們哪天還能再相遇。"],
+    ["Wishing you all the best on your journey.", "祝你旅途一切順利。"],
+    ["Thank you for such a memorable trip.", "謝謝你讓這趟旅程如此難忘。"],
+    ["Let's keep in touch after this.", "之後我們保持聯絡吧。"],
+    ["I'll never forget this experience.", "我永遠不會忘記這次的經驗。"],
+    ["Safe travels, and take care of yourself.", "一路平安，也要照顧好自己。"],
+    ["Thanks for everything, I really mean it.", "謝謝你的一切，我是真心的。"],
+    ["I hope to visit again someday.", "希望有一天能再來。"],
+    ["It's been a pleasure getting to know you.", "很榮幸能認識你。"],
+    ["Take care and stay in touch!", "保重，保持聯絡！"],
+    ["Wishing you a safe flight home.", "祝你回家的飛機平安順利。"]
+  ]},
+  {code:"BG", zh:"網路購物", sentences:[
+    ["Can I order this online and pick it up in store?", "我可以在網路上訂購然後到店取貨嗎？"],
+    ["Does this website ship to my country?", "這個網站有寄到我的國家嗎？"],
+    ["How long will shipping take?", "運送要多久？"],
+    ["Is there a tracking number for my order?", "我的訂單有追蹤號碼嗎？"],
+    ["Could I return this item if it doesn't fit?", "如果不合尺寸可以退貨嗎？"],
+    ["Is there a customer service chat available?", "有客服聊天視窗可以用嗎？"],
+    ["My order hasn't arrived yet.", "我的訂單還沒送到。"],
+    ["Could you cancel my order, please?", "可以幫我取消訂單嗎？"],
+    ["Is this item currently in stock?", "這個商品目前有貨嗎？"],
+    ["Could I change the delivery address?", "可以更改送貨地址嗎？"],
+    ["Is there a discount code I could use?", "有折扣代碼可以用嗎？"],
+    ["How do I apply for a refund online?", "我要怎麼在網路上申請退款？"]
+  ]},
+  {code:"BH", zh:"保險理賠", sentences:[
+    ["Does my travel insurance cover this?", "我的旅遊保險有理賠這個嗎？"],
+    ["How do I file a claim?", "我要怎麼申請理賠？"],
+    ["Could I get a copy of the incident report?", "可以給我一份事故報告的副本嗎？"],
+    ["What documents do I need for this claim?", "這個理賠需要什麼文件？"],
+    ["How long does the claims process usually take?", "理賠流程通常要多久？"],
+    ["Is this type of damage covered under my policy?", "我的保單有涵蓋這種損壞嗎？"],
+    ["Could you explain what my policy covers?", "可以解釋一下我的保單涵蓋範圍嗎？"],
+    ["Who should I contact to start a claim?", "我要聯絡誰開始申請理賠？"],
+    ["Is there a deductible I need to pay?", "我需要支付自付額嗎？"],
+    ["Could I get this in writing for my records?", "可以給我書面資料留存嗎？"]
+  ]},
+  {code:"BI", zh:"攝影器材", sentences:[
+    ["Is there a camera shop nearby?", "附近有相機店嗎？"],
+    ["Do you sell memory cards here?", "這裡有賣記憶卡嗎？"],
+    ["Could you recommend a good spot for landscape photography?", "可以推薦拍風景照的好地方嗎？"],
+    ["Is a tripod allowed here?", "這裡可以用腳架嗎？"],
+    ["Do you rent out camera equipment?", "這裡有租借攝影器材嗎？"],
+    ["Could you fix my camera lens?", "可以修理我的相機鏡頭嗎？"],
+    ["Is there a place to charge camera batteries?", "有可以充相機電池的地方嗎？"],
+    ["Do you sell camera batteries here?", "這裡有賣相機電池嗎？"],
+    ["Could you recommend the best time of day for photos here?", "可以推薦這裡拍照最好的時段嗎？"],
+    ["Is commercial photography allowed at this location?", "這個地點可以商業攝影嗎？"]
+  ]},
+  {code:"BJ", zh:"藝術博物館", sentences:[
+    ["What time does the museum open?", "博物館幾點開門？"],
+    ["Is there a special exhibition right now?", "現在有特展嗎？"],
+    ["Could I get a student discount for the museum?", "博物館有學生優惠嗎？"],
+    ["Is there a guided tour available today?", "今天有導覽行程嗎？"],
+    ["Are bags allowed inside the gallery?", "展廳裡可以帶包包嗎？"],
+    ["Is flash photography prohibited here?", "這裡禁止使用閃光燈拍照嗎？"],
+    ["Who's the artist behind this piece?", "這件作品的藝術家是誰？"],
+    ["Is there an audio guide in English?", "有英文語音導覽嗎？"],
+    ["What time does the last entry close?", "最後入場時間是幾點？"],
+    ["Is there a cafe inside the museum?", "博物館裡面有咖啡廳嗎？"],
+    ["Could you recommend a must-see exhibit?", "可以推薦一定要看的展覽嗎？"],
+    ["Is there a coat check available here?", "這裡有寄物服務嗎？"]
+  ]},
+  {code:"BK", zh:"電影戲劇", sentences:[
+    ["Could I get two tickets for the 7 p.m. showing?", "可以給我兩張七點場的票嗎？"],
+    ["Are there subtitles in English?", "有英文字幕嗎？"],
+    ["Is this seat reserved?", "這個位子有預訂嗎？"],
+    ["What time does the show start?", "表演幾點開始？"],
+    ["Is there an intermission during the show?", "表演中間有中場休息嗎？"],
+    ["Could I get a program guide?", "可以給我一份節目介紹嗎？"],
+    ["Is photography allowed during the performance?", "表演期間可以拍照嗎？"],
+    ["Where's the best seating area?", "哪個座位區最好？"],
+    ["Is this show suitable for children?", "這個表演適合小孩看嗎？"],
+    ["Could you tell me how long the show runs?", "可以告訴我表演大概多長嗎？"]
+  ]},
+  {code:"BL", zh:"運動賽事", sentences:[
+    ["Where can I buy tickets for the game?", "我可以在哪裡買比賽的票？"],
+    ["What time does the match start?", "比賽幾點開始？"],
+    ["Which team are the locals usually rooting for?", "當地人通常支持哪一隊？"],
+    ["Is there a fan zone nearby?", "附近有球迷專區嗎？"],
+    ["Could you tell me the score so far?", "可以告訴我目前的比分嗎？"],
+    ["Is this seat close to the field?", "這個座位靠近球場嗎？"],
+    ["Are food and drinks sold inside the stadium?", "場館裡有賣吃的喝的嗎？"],
+    ["What time does the stadium open for entry?", "場館幾點開放入場？"],
+    ["Could I bring my own snacks?", "我可以自己帶點心嗎？"],
+    ["Is parking available near the stadium?", "場館附近有停車位嗎？"]
+  ]},
+  {code:"BM", zh:"買票排隊", sentences:[
+    ["Is this the line for tickets?", "這是買票的排隊隊伍嗎？"],
+    ["How long is the wait to get in?", "進場大概要等多久？"],
+    ["Is there a fast-track option available?", "有快速通關的選項嗎？"],
+    ["Could I buy tickets online instead of waiting here?", "我可以在網路上買票不用在這裡等嗎？"],
+    ["Is this queue moving forward?", "這個隊伍有在前進嗎？"],
+    ["Excuse me, is this the end of the line?", "不好意思，這裡是隊伍的尾端嗎？"],
+    ["Could you tell me where the line starts?", "可以告訴我隊伍從哪裡開始排嗎？"],
+    ["Is there a separate line for group tickets?", "團體票有另外的隊伍嗎？"],
+    ["How many people are ahead of us?", "我們前面還有多少人？"],
+    ["Could I reserve a spot instead of queuing?", "我可以先預約而不用排隊嗎？"]
+  ]},
+  {code:"BN", zh:"停車問題", sentences:[
+    ["Is there a parking lot nearby?", "附近有停車場嗎？"],
+    ["How much does parking cost per hour?", "停車一小時多少錢？"],
+    ["Is street parking allowed here?", "這裡可以路邊停車嗎？"],
+    ["Where's the nearest parking garage?", "最近的停車場（室內）在哪裡？"],
+    ["Is this a no-parking zone?", "這裡是禁止停車的區域嗎？"],
+    ["Could you tell me where the exit is?", "可以告訴我出口在哪裡嗎？"],
+    ["Is overnight parking allowed here?", "這裡可以過夜停車嗎？"],
+    ["My car won't start, could you help me?", "我的車發不動，可以幫我嗎？"],
+    ["Is valet parking available here?", "這裡有代客泊車服務嗎？"],
+    ["Could I get a parking ticket validated?", "可以幫我驗證停車票嗎？"]
+  ]},
+  {code:"BO", zh:"交通罰單", sentences:[
+    ["I think I got a parking ticket, what should I do?", "我好像收到停車罰單了，我該怎麼辦？"],
+    ["How do I pay this fine?", "我要怎麼繳這張罰單？"],
+    ["Could you explain why I received this ticket?", "可以解釋一下我為什麼收到這張罰單嗎？"],
+    ["Is there a deadline to pay this fine?", "這個罰單有繳費期限嗎？"],
+    ["Could I dispute this ticket?", "我可以申訴這張罰單嗎？"],
+    ["Where can I pay this in person?", "我可以在哪裡親自繳款？"],
+    ["Is there a discount for paying early?", "提早繳款有折扣嗎？"],
+    ["Could you give me a copy of this citation?", "可以給我這張罰單的副本嗎？"]
+  ]},
+  {code:"BP", zh:"環保垃圾分類", sentences:[
+    ["Where should I throw this away?", "這個應該丟在哪裡？"],
+    ["Is there a recycling bin nearby?", "附近有回收桶嗎？"],
+    ["How do you sort recyclables here?", "這裡的資源回收要怎麼分類？"],
+    ["Is this considered general waste or recyclable?", "這個算一般垃圾還是可回收物？"],
+    ["Where can I dispose of batteries safely?", "電池應該丟在哪裡才安全？"],
+    ["Is there a compost bin here?", "這裡有廚餘桶嗎？"],
+    ["Could you show me where the trash cans are?", "可以告訴我垃圾桶在哪裡嗎？"],
+    ["Is plastic accepted in this recycling bin?", "這個回收桶可以丟塑膠嗎？"],
+    ["What day is trash collected here?", "這裡垃圾車是哪一天來？"],
+    ["Are reusable bags required at this store?", "這間店需要自備環保袋嗎？"]
+  ]},
+  {code:"BQ", zh:"宗教場所禮儀", sentences:[
+    ["Is it okay to enter with these clothes?", "穿這樣進去可以嗎？"],
+    ["Do I need to remove my shoes here?", "這裡需要脫鞋子嗎？"],
+    ["Is photography allowed inside?", "裡面可以拍照嗎？"],
+    ["Should I cover my shoulders before entering?", "進去之前需要遮住肩膀嗎？"],
+    ["Is it respectful to speak quietly here?", "在這裡輕聲說話比較禮貌嗎？"],
+    ["Are visitors allowed during the ceremony?", "儀式進行時遊客可以進去嗎？"],
+    ["Is there a specific way I should behave here?", "在這裡有什麼特定的行為規範嗎？"],
+    ["Could you tell me a bit about this place's history?", "可以跟我說一下這個地方的歷史嗎？"],
+    ["Is it okay for me to sit here?", "我可以坐在這裡嗎？"],
+    ["Thank you for letting me visit.", "謝謝讓我來參觀。"]
+  ]},
+  {code:"BR", zh:"求職打工", sentences:[
+    ["I'm here on a working holiday visa.", "我是持打工度假簽證來的。"],
+    ["Are you currently hiring?", "你們目前有在徵人嗎？"],
+    ["What documents do I need to apply for this job?", "應徵這份工作需要什麼文件？"],
+    ["Is this a part-time or full-time position?", "這是兼職還是全職的職位？"],
+    ["What's the pay rate for this position?", "這個職位的薪資是多少？"],
+    ["Could I submit my resume here?", "我可以在這裡投履歷嗎？"],
+    ["When can I start if I'm hired?", "如果錄取了我什麼時候可以開始？"],
+    ["Is there a work visa required for this job?", "這份工作需要工作簽證嗎？"],
+    ["Could you tell me more about the job responsibilities?", "可以跟我說明一下工作內容嗎？"],
+    ["Thank you for considering my application.", "謝謝您考慮我的申請。"]
+  ]},
+  {code:"BS", zh:"生活小事求助", sentences:[
+    ["Could you turn down the volume a bit?", "可以把音量調小一點嗎？"],
+    ["Is this seat free?", "這個座位沒人坐嗎？"],
+    ["Could you save my seat for a moment?", "可以幫我顧一下位子嗎？"],
+    ["Could I switch seats with you?", "我可以跟你換座位嗎？"],
+    ["Is it okay if I open the window?", "我可以打開窗戶嗎？"],
+    ["Could you pass me that, please?", "可以幫我拿那個嗎？"],
+    ["Sorry, is this spot taken?", "不好意思，這個位置有人嗎？"],
+    ["Could you keep the noise down a bit?", "可以小聲一點嗎？"],
+    ["Is it fine if I sit here?", "我可以坐這裡嗎？"],
+    ["Could you watch my bag for a second?", "可以幫我看一下包包嗎？"],
+    ["Excuse me, you dropped this.", "不好意思，你的東西掉了。"],
+    ["Could I borrow a pen for a moment?", "可以借我一支筆一下嗎？"],
+    ["Is there a charger I could borrow?", "有充電器可以借我嗎？"],
+    ["Could you let me know when we arrive?", "到的時候可以告訴我一聲嗎？"],
+    ["Sorry, could you move over a little?", "不好意思，可以往旁邊移一點嗎？"],
+    ["Is this line open?", "這個櫃檯有開嗎？"],
+    ["Could I get a tissue, please?", "可以給我一張衛生紙嗎？"],
+    ["Do you have hand sanitizer I could use?", "有乾洗手可以用嗎？"],
+    ["Is it alright if I go first?", "我可以先過去嗎？"],
+    ["Thanks, that's very kind of you.", "謝謝，你人真好。"]
+  ]},
+  {code:"BT", zh:"常見口語表達", sentences:[
+    ["That sounds like a plan.", "聽起來是個好計畫。"],
+    ["No worries at all.", "完全沒問題。"],
+    ["That's totally fine with me.", "這樣我完全沒問題。"],
+    ["I guess that works too.", "我想那樣也可以。"],
+    ["Sounds good to me.", "聽起來不錯。"],
+    ["That's really kind of you to say.", "你這麼說真的很貼心。"],
+    ["Let's just go with the flow.", "我們就順其自然吧。"],
+    ["Fair enough.", "好吧，有道理。"],
+    ["I'll take your word for it.", "我相信你說的。"],
+    ["That's more like it.", "這樣才對嘛。"],
+    ["Never mind, it's not a big deal.", "沒關係，不是什麼大事。"],
+    ["I couldn't agree more.", "我非常同意。"],
+    ["Let's just see how it goes.", "我們就看情況發展吧。"],
+    ["That's the last thing I expected.", "這是我最沒想到的事。"],
+    ["Well, that settles it then.", "那這樣就決定了。"]
+  ]},
+  {code:"BU", zh:"醫療補充", sentences:[
+    ["Could you tell me where the nearest clinic is?", "可以告訴我最近的診所在哪裡嗎？"],
+    ["I need something for a headache.", "我需要治頭痛的藥。"],
+    ["Is there a 24-hour pharmacy nearby?", "附近有 24 小時藥局嗎？"],
+    ["My child has a slight fever.", "我的小孩有點發燒。"],
+    ["Could you check my blood pressure?", "可以幫我量血壓嗎？"],
+    ["I think I might have food poisoning.", "我覺得我可能食物中毒了。"],
+    ["Is there a dentist I could see today?", "今天有牙醫可以看嗎？"],
+    ["I need to refill my prescription.", "我需要補開我的處方藥。"],
+    ["Could you recommend an English-speaking doctor?", "可以推薦會說英文的醫生嗎？"],
+    ["I have a minor cut, do you have a bandage?", "我有一個小傷口，有繃帶嗎？"],
+    ["Is this covered by travel insurance?", "這個有旅遊保險理賠嗎？"],
+    ["Could I get an ice pack for this?", "可以給我一個冰袋敷這個嗎？"],
+    ["I have a slight allergy to this medication.", "我對這個藥物有點過敏。"],
+    ["How often should I take this medicine?", "這個藥要多久吃一次？"],
+    ["Thank you for taking care of me.", "謝謝你照顧我。"]
+  ]},
+  {code:"BV", zh:"旅程收尾", sentences:[
+    ["Could you write your number down for me?", "可以把你的電話號碼寫給我嗎？"],
+    ["I'll follow you, lead the way.", "我跟著你，你帶路吧。"],
+    ["Let's take a shortcut through here.", "我們走這條捷徑吧。"],
+    ["Could we take a short break here?", "我們可以在這裡稍微休息一下嗎？"],
+    ["I think we're almost there.", "我覺得我們快到了。"],
+    ["Let's double-check before we leave.", "我們離開前再確認一次吧。"],
+    ["Could you keep this for me for a second?", "可以幫我拿著這個一下嗎？"],
+    ["I'll catch up with you in a bit.", "我等一下就跟上你們。"],
+    ["Let's split up and cover more ground.", "我們分頭走，可以逛更多地方。"],
+    ["I think we should turn back now.", "我覺得我們現在應該要往回走了。"],
+    ["Could you slow down a little?", "可以走慢一點嗎？"],
+    ["Let's take a different way back.", "我們回去走不同的路吧。"],
+    ["I'm all set, let's go.", "我準備好了，我們走吧。"],
+    ["That was a great day, thank you.", "今天真的很棒，謝謝。"],
+    ["Let's do this again sometime.", "我們找機會再一起做這件事吧。"],
+    ["I really needed this trip.", "我真的很需要這趟旅行。"],
+    ["Let's grab a quick bite before we go.", "我們走之前先隨便吃點東西吧。"],
+    ["Could you double check the address for me?", "可以幫我再確認一次地址嗎？"],
+    ["I think I left something behind.", "我覺得我東西忘了拿。"],
+    ["Let's head back to the hotel now.", "我們現在回飯店吧。"],
+    ["Thanks for such a wonderful experience.", "謝謝這麼美好的體驗。"]
+  ]}
+];
+
+let gateIndex = 0;
+let sentIndex = 0;
+let done = {};
+DATA.forEach((g,gi)=>{ done[gi] = new Array(g.sentences.length).fill(false); });
+
+const totalSentences = DATA.reduce((s,g)=>s+g.sentences.length,0);
+
+function totalDone(){
+  let c=0;
+  Object.values(done).forEach(arr=>arr.forEach(v=>{if(v)c++;}));
+  return c;
+}
+
+const gateBoard = document.getElementById('gateBoard');
+function renderGates(){
+  gateBoard.innerHTML = '';
+  DATA.forEach((g,gi)=>{
+    const el = document.createElement('div');
+    el.className = 'gate' + (gi===gateIndex ? ' active' : '');
+    const doneCount = done[gi].filter(v=>v).length;
+    el.innerHTML = `<span class="code">${g.code}</span><span>${g.zh}</span><span class="done">${doneCount}/${g.sentences.length}</span>`;
+    el.onclick = ()=>{ gateIndex = gi; sentIndex = 0; loadSentence(); renderGates(); };
+    gateBoard.appendChild(el);
+  });
+}
+
+const sentenceEn = document.getElementById('sentenceEn');
+const sentenceZh = document.getElementById('sentenceZh');
+const cardTag = document.getElementById('cardTag');
+const curGateLabel = document.getElementById('curGateLabel');
+const curProgressLabel = document.getElementById('curProgressLabel');
+const overallProgress = document.getElementById('overallProgress');
+const reviewBlock = document.getElementById('reviewBlock');
+const selfCheckRow = document.getElementById('selfCheckRow');
+const btnRec = document.getElementById('btnRec');
+const recHint = document.getElementById('recHint');
+
+function loadSentence(){
+  const g = DATA[gateIndex];
+  const [en, zh] = g.sentences[sentIndex];
+  sentenceEn.textContent = en;
+  sentenceZh.textContent = zh;
+  cardTag.textContent = `GATE ${g.code} · ${String(sentIndex+1).padStart(2,'0')}`;
+  curGateLabel.textContent = g.code;
+  curProgressLabel.textContent = `第 ${sentIndex+1} / ${g.sentences.length} 句`;
+  overallProgress.textContent = `總進度：${totalDone()} / ${totalSentences}`;
+  reviewBlock.classList.remove('show');
+  selfCheckRow.style.display = 'none';
+  btnRec.disabled = false;
+  btnRec.textContent = '🎙 開始跟讀';
+  btnRec.classList.remove('recording');
+  recHint.textContent = '按下「開始跟讀」，對著麥克風念出完整句子。';
+}
+
+document.getElementById('btnPlay').onclick = ()=>{
+  const en = DATA[gateIndex].sentences[sentIndex][0];
+  if(!('speechSynthesis' in window)){
+    alert('這個瀏覽器不支援語音播放，建議改用 Chrome。');
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(en);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+};
+
+function normalize(s){
+  return s.toLowerCase().replace(/[.,!?'"]/g,'').trim().split(/\s+/).filter(Boolean);
+}
+
+function diffWords(targetWords, spokenWords){
+  const spokenSet = spokenWords.map(w=>w);
+  return targetWords.map(tw=>{
+    const idx = spokenSet.indexOf(tw);
+    if(idx !== -1){ spokenSet.splice(idx,1); return {w:tw, hit:true}; }
+    return {w:tw, hit:false};
+  });
+}
+
+function markDone(){
+  done[gateIndex][sentIndex] = true;
+  renderGates();
+  overallProgress.textContent = `總進度：${totalDone()} / ${totalSentences}`;
+}
+
+function showReview(scorePct, diffMarks, spokenRaw){
+  reviewBlock.classList.add('show');
+  const badge = document.getElementById('verdictBadge');
+  const tip = document.getElementById('tipBox');
+  if(scorePct >= 80){
+    badge.className = 'verdict good';
+    badge.textContent = '✓ CLEARED · ' + scorePct + '%';
+    tip.textContent = '發音很清楚，整句節奏抓得不錯，可以進下一句了。';
+  } else if(scorePct >= 50){
+    badge.className = 'verdict mid';
+    badge.textContent = '△ RECHECK · ' + scorePct + '%';
+    tip.textContent = '大致聽得懂，但有幾個字沒對到，建議照下面畫波浪線的字再念一次。';
+  } else {
+    badge.className = 'verdict low';
+    badge.textContent = '✗ RETRY · ' + scorePct + '%';
+    tip.textContent = '差距比較大，先點「播放正確發音」聽一次，再慢慢跟著念，不用急。';
+  }
+  const diffText = document.getElementById('diffText');
+  diffText.innerHTML = diffMarks.map(m=>
+    `<span class="${m.hit ? 'w-hit' : 'w-miss'}">${m.w}</span>`
+  ).join(' ');
+  markDone();
+}
+
+// 頁面一載入就主動要求一次麥克風權限。搭配 https 網址 + 瀏覽器「一律允許」設定，
+// 之後就不用每次錄音都重新跳出許可視窗。若是用 file:// 本機檔案開啟，
+// 瀏覽器無法記住授權，這裡會另外顯示提示。
+async function requestMicOnce(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(t=>t.stop());
+  }catch(err){
+    console.warn('麥克風授權失敗或被拒絕：', err.message);
+  }
+}
+requestMicOnce();
+
+if(location.protocol === 'file:'){
+  const banner = document.getElementById('micSourceBanner');
+  if(banner) banner.classList.add('show');
+}
+
+let recognition = null;
+let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognizing = false;
+
+if(SR){
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (e)=>{
+    const transcript = e.results[0][0].transcript;
+    const target = DATA[gateIndex].sentences[sentIndex][0];
+    const targetWords = normalize(target);
+    const spokenWords = normalize(transcript);
+    const marks = diffWords(targetWords, spokenWords);
+    const hits = marks.filter(m=>m.hit).length;
+    const scorePct = Math.round((hits / targetWords.length) * 100);
+    showReview(scorePct, marks, transcript);
+  };
+  recognition.onerror = ()=>{
+    recognizing = false;
+    btnRec.classList.remove('recording');
+    btnRec.textContent = '🎙 開始跟讀';
+    recHint.textContent = '沒有收到聲音，或麥克風權限被拒絕，請再試一次。';
+  };
+  recognition.onend = ()=>{
+    recognizing = false;
+    btnRec.classList.remove('recording');
+    if(btnRec.textContent.includes('聆聽')) btnRec.textContent = '🎙 開始跟讀';
+  };
+
+  btnRec.onclick = ()=>{
+    if(recognizing) return;
+    recognizing = true;
+    btnRec.classList.add('recording');
+    btnRec.textContent = '● 聆聽中…';
+    recHint.textContent = '請開始念出整句英文。';
+    try{ recognition.start(); }catch(err){}
+  };
+} else {
+  document.getElementById('unsupportedBanner').classList.add('show');
+  btnRec.style.display = 'none';
+  recHint.textContent = '請先播放正確發音，跟著念完後點下方按鈕自我檢查。';
+  selfCheckRow.style.display = 'flex';
+}
+
+document.getElementById('btnRetry').onclick = ()=>{
+  reviewBlock.classList.remove('show');
+};
+
+document.getElementById('btnNext').onclick = ()=>{
+  const g = DATA[gateIndex];
+  if(sentIndex < g.sentences.length - 1){
+    sentIndex++;
+  } else if(gateIndex < DATA.length - 1){
+    gateIndex++;
+    sentIndex = 0;
+  } else {
+    showFinalSummary();
+    return;
+  }
+  loadSentence();
+  renderGates();
+};
+
+document.getElementById('btnSelfGood').onclick = ()=>{
+  showReview(100, normalize(DATA[gateIndex].sentences[sentIndex][0]).map(w=>({w,hit:true})));
+};
+document.getElementById('btnSelfRetry').onclick = ()=>{
+  showReview(40, normalize(DATA[gateIndex].sentences[sentIndex][0]).map(w=>({w,hit:false})));
+};
+
+function showFinalSummary(){
+  const card = document.getElementById('practiceCard');
+  card.innerHTML = `
+    <div class="summary-card">
+      <h2>🛬 全部登機口完成</h2>
+      <p style="color:#5C5745;font-size:14px;">你已經練完 ${totalSentences} 句出國常用英文，準備好登機了！</p>
+      <div class="summary-score">${totalDone()} / ${totalSentences}</div>
+      <button class="btn-next" onclick="location.reload()">重新開始練習</button>
+    </div>`;
+}
+
+renderGates();
+loadSentence();
+</script>
+
+</body>
+</html>
